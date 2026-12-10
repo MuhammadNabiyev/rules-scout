@@ -69,6 +69,21 @@ export function renderRunLine(r: RunSummary): string {
   return `${t.steps} model calls, ${t.tool_calls} tool calls (${t.tool_errors} failed), ${fmtInt(t.tokens_in)} tokens in / ${fmtInt(t.tokens_out)} out, est. ${fmtUsd(t.cost_usd_estimate)}, ${fmtMs(r.latency_ms)}`;
 }
 
+/** One line per model-call retry: what failed, what the server asked for, what we waited. Old run files have no `retries`. */
+export function renderRetries(r: RunSummary): string[] {
+  const out: string[] = [];
+  for (const st of r.steps) {
+    for (const x of st.retries ?? []) {
+      const what = `${x.status ?? 'network'}${x.code ? ` ${x.code}` : ''}`;
+      const quota = x.quota_metric ? `, quota ${x.quota_metric}` : '';
+      const asked = x.server_delay_ms !== null ? `server asked ${fmtMs(x.server_delay_ms)}, ` : '';
+      out.push(`Retry: step ${st.n} attempt ${x.attempt} after ${what}${quota}; ${asked}waited ${fmtMs(x.waited_ms)}`);
+    }
+    if (st.failure) out.push(`Model call failed at step ${st.n}: ${st.failure.reason} (${st.failure.status ?? 'network'}${st.failure.code ? ` ${st.failure.code}` : ''})`);
+  }
+  return out;
+}
+
 export function renderReport(r: RunSummary): string {
   const L: string[] = [];
   L.push(`${r.agent_name}  |  ${r.model}  |  ${r.url}`);
@@ -78,6 +93,7 @@ export function renderReport(r: RunSummary): string {
   else L.push('  (no verdict)');
   L.push('');
   L.push(`Run: ${renderRunLine(r)}`);
+  for (const line of renderRetries(r)) L.push(line);
   if (r.fault_injection.length) L.push(`Fault injection ACTIVE for: ${r.fault_injection.join(', ')} (synthetic 403 on sub-pages)`);
   L.push(`Conversation: ${r.conversation_id}`);
   L.push(`Trace: ${r.trace_id ?? 'n/a'}${r.sentry_trace_url ? `  ${r.sentry_trace_url}` : ''}`);

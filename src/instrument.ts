@@ -13,7 +13,7 @@ function argValue(flag: string): string | undefined {
 }
 
 const versionArg = argValue('--version');
-// environment = agent version, so v1 and v2 traces are separable with one filter in Sentry
+// environment = agent version, so v1, v2 and v3 traces are separable with one filter in Sentry
 const environment = isVersion(versionArg) ? versionArg : 'v2';
 const disabled = process.argv.includes('--no-sentry') || process.env.SENTRY_DISABLED === '1';
 

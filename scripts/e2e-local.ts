@@ -15,13 +15,13 @@ import { makeCaptureStore, parseEnvelope } from '../test/helpers/capture.ts';
 import { geminiCall, startMockGemini } from '../test/helpers/servers.ts';
 
 const target = process.argv[2] ?? 'https://dev.to/challenges/sentry-2026-12-02';
-const version = process.argv[3] === 'v1' ? 'v1' : 'v2';
+const version = process.argv[3] === 'v1' ? 'v1' : process.argv[3] === 'v3' ? 'v3' : 'v2';
 const root = resolve(import.meta.dirname, '..');
 
 const empty = { eligible_country: { value: 'unknown' }, solo_allowed: { value: 'unknown' }, students_only: { value: 'unknown' }, cash_prize: { kind: 'unknown' }, deadline: {}, what_to_submit: { items: [] }, red_flags: [] };
 const gemini = await startMockGemini((_r, i) => {
-  if (i === 0) return { json: geminiCall('fetch_page', { url: target }, { prompt: 450, out: 25 }) };
-  if (version === 'v2' && i === 1) return { json: geminiCall('extract_sections', { page_id: 'p1', keywords: ['prize', 'eligib', 'deadline'] }, { prompt: 900, out: 40 }) };
+  if (i === 0) return { json: version === 'v3' ? geminiCall('fetch_pages', { urls: [target] }, { prompt: 450, out: 25 }) : geminiCall('fetch_page', { url: target }, { prompt: 450, out: 25 }) };
+  if (version !== 'v1' && i === 1) return { json: geminiCall('extract_sections', version === 'v3' ? { keywords: ['prize', 'eligib', 'deadline'] } : { page_id: 'p1', keywords: ['prize', 'eligib', 'deadline'] }, { prompt: 900, out: 40 }) };
   return { json: geminiCall('finish', empty, { prompt: 2400, out: 160 }) };
 });
 

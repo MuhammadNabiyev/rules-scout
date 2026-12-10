@@ -11,8 +11,19 @@ Where each number comes from
   cost               runs/*.json -> totals.cost_usd_estimate (ESTIMATE, see README)     | Sentry: scout.cost_usd_estimate on the agent span
   page bytes         runs/*.json -> totals.page_bytes_raw, tool_calls[].raw_bytes       | Sentry: scout.tool.raw_bytes on execute_tool spans
   tool failures      runs/*.json -> totals.tool_errors, tool_calls[].error_type         | Sentry: execute_tool spans with status error, error.type
-  eval table         npm run eval -- --version v1 / v2  (saved as runs/eval-*.json)
-  hallucinated cites v1 verdict.validation.audit  (claims_with_quote vs quotes_found)   | v2 verdict.validation.forced_unverified
+  eval table         npm run eval -- --version v1 / v2 / v3  (saved as runs/eval-*.json)
+  hallucinated cites v1 verdict.validation.audit  (claims_with_quote vs quotes_found)   | v2/v3 verdict.validation.forced_unverified
+  retries            runs/*.json -> steps[].retries[] (status, code, quota_metric, server_delay_ms, wait_ms, waited_ms), totals.retry_wait_ms
+                                                                                         | Sentry: retry.backoff spans (scout.retry.*), failed gen_ai.generate_content siblings
+  context size       runs/*.json -> steps[].context_chars, digested_turns, totals.context_chars_max   (v3 pruning)
+  batching           runs/*.json -> totals.max_calls_per_turn, partial_tool_failures, tool_calls[].batch_size / batch_failed
+
+Live runs so far (gemini-3.5-flash, real Sentry, 2026-12-10, one run each, so n=1, not medians). Source: runs/20261210-063548-318-v1.json and runs/20261210-063349-437-v2.json
+  v1: 4 model calls, input tokens per call 1,559 -> 36,507 -> 53,441 -> 71,929 (raw HTML re-sent every turn), 163,436 in / 3,648 out, est. $0.278, 17.8 s, 192,466 raw page bytes. Cash prize came back "MIXED", nothing verified.
+  v2: 10 model calls, 77,975 in (-52% vs v1) / 3,444 out, est. $0.148, 83.5 s (4.7x slower than v1). Six extract_sections calls one after another, forced finish at the step cap (step 10).
+      Steps 7 and 8 each had model_retries=2; step 8 took 59,197 ms. The old retry loop threw the error away, so the CAUSE IS UNKNOWN for that run
+      (a 429 with a server retryDelay honoured up to 45 s is the likely candidate, unconfirmed). v3 records status/code/quota/delay per retry; take the cause from a v3 or v2 re-run, not from this guess.
+  v3: NOT RUN LIVE YET. Every v3 number below is TODO.
 
 Facts measured on 2026-12-10 BEFORE any live agent run (curl, plain GET). Re-measure from runs/*.json before quoting:
   raw HTML size: dev.to/challenges/sentry-2026-12-02 = 93,464 bytes; cloud9.devpost.com/rules = 174,636; codegeist2026.devpost.com/rules = 171,156
@@ -22,7 +33,7 @@ Facts measured on 2026-12-10 BEFORE any live agent run (curl, plain GET). Re-mea
 -->
 
 ---
-title: TODO (e.g. "My hackathon-rules agent read 90 KB of HTML per page. Sentry showed me where the tokens went")
+title: TODO (e.g. "My hackathon-rules agent read 90 KB of HTML per page. Sentry showed me where the tokens went, then where the time went")
 published: false
 tags: devchallenge, sentrychallenge
 ---
@@ -34,12 +45,12 @@ tags: devchallenge, sentrychallenge
 TODO: one paragraph. Rules Scout reads a hackathon or challenge page and answers: is my country eligible, can I enter solo, is it students-only, is the prize real cash (how much per place), what is the deadline (with timezone), what do I have to submit, any red flags. Every claim carries a verbatim quote and the URL it came from, otherwise it says "unverified".
 
 - Audience: TODO
-- Model and harness: Google Gemini `TODO model name` through `@google/genai`, a hand-written tool loop (no agent framework), tools: `fetch_page`, `devpost_listing`, `extract_sections`, `finish`.
-- Two versions on purpose: **v1** the naive first attempt, **v2** the version fixed from what the traces showed.
+- Model and harness: Google Gemini `gemini-3.5-flash` (default; TODO confirm the model used for the final numbers) through `@google/genai`, a hand-written tool loop (no agent framework), tools: `fetch_page`/`fetch_pages`, `devpost_listing`, `extract_sections`, `finish`.
+- Three versions on purpose, each fixed from what the previous one's traces showed: **v1** the naive first attempt (raw HTML in the context), **v2** reduced tool output + typed errors + evidence enforcement (fewer tokens, but 10 sequential model calls and a latency spike), **v3** batched tools, pruned history, visible and bounded retries, a step budget the model can see.
 
 ## Demo
 
-TODO: video or GIF of `npm run web` (paste URL, v1/v2 toggle, verdict card with quotes, trace link). Optional: short screen capture of the Sentry trace view.
+TODO: video or GIF of `npm run web` (paste URL, v1/v2/v3 toggle, verdict card with quotes, trace link). Optional: short screen capture of the Sentry trace view.
 
 ## Code
 
@@ -50,48 +61,59 @@ TODO: public repo link (optional on this challenge).
 TODO: write this once the screenshots exist. Points to cover, all true of the code today:
 
 - `@sentry/node` v11, preloaded with `--import ./src/instrument.ts` so the **Google Gen AI integration** (`googleGenAIIntegration`, `recordInputs`/`recordOutputs`) hooks `@google/genai` and creates the model-call spans automatically (op `gen_ai.generate_content`, model, token usage, inputs/outputs, tool definitions).
-- Manual spans for the parts no integration can know about: `gen_ai.invoke_agent` ("Rules Scout v1/v2") around the whole run and `gen_ai.execute_tool` around each tool call (tool name, arguments, result, bytes downloaded, error status and `error.type`).
-- Span tree: TODO screenshot of one v2 trace.
+- Manual spans for the parts no integration can know about: `gen_ai.invoke_agent` ("Rules Scout v1/v2/v3") around the whole run and `gen_ai.execute_tool` around each tool call (tool name, arguments, result, bytes downloaded, batch size, error status and `error.type`). v3 adds a `retry.backoff` span around every wait between model-call attempts, with the HTTP status, API error code, quota metric and the delay the server asked for.
+- Span tree: TODO screenshot of one v3 trace (and one v2 trace for the contrast).
 - Conversations: every run sets `Sentry.setConversationId(...)` and `Sentry.setUser(...)`; TODO screenshot of the Conversations view.
-- Environment = agent version, so v1 and v2 are one filter apart.
-- Custom attributes (`scout.*`): version, url, tokens, estimated cost, raw page bytes, tool output chars, retries.
+- Environment = agent version, so v1, v2 and v3 are one filter apart.
+- Custom attributes (`scout.*`): version, url, tokens, estimated cost, raw page bytes, tool output chars, retries and time spent waiting for them, partial batch failures, calls per turn, largest context.
 
 ## What the Traces Showed
 
 ### Performance (latency, tokens, cost)
 
-| | v1 (naive) | v2 (fixed) |
-|---|---|---|
-| model calls per run (median) | TODO | TODO |
-| input tokens per run (median) | TODO | TODO |
-| output tokens per run (median) | TODO | TODO |
-| latency per run (median) | TODO | TODO |
-| estimated cost per run | TODO | TODO |
-| tool errors | TODO | TODO |
+| | v1 (naive) | v2 (fixed) | v3 (batched) |
+|---|---|---|---|
+| model calls per run | 4 (n=1) | 10 (n=1) | TODO |
+| input tokens per run | 163,436 (n=1) | 77,975 (n=1) | TODO |
+| output tokens per run | 3,648 (n=1) | 3,444 (n=1) | TODO |
+| latency per run | 17.8 s (n=1) | 83.5 s (n=1) | TODO |
+| estimated cost per run | $0.278 (n=1) | $0.148 (n=1) | TODO |
+| model retries / time waiting | 0 / TODO | 4 / TODO (step 8 alone took 59.2 s) | TODO |
+| tool errors | 0 (n=1) | 0 (n=1) | TODO |
 
+TODO: replace the n=1 cells with medians over several runs (`npm run eval`, `runs/*.json`).
 TODO: say which model and that cost is an estimate (price per 1M tokens in `src/pricing.ts`; free tier is $0 in reality).
-TODO: screenshot of the slowest span and of token growth across steps in a v1 trace.
+TODO: screenshot of the slowest span (v2 step 8) and of token growth across steps in a v1 trace (1,559 -> 36,507 -> 53,441 -> 71,929 input tokens per call).
 
 ### What went wrong
 
-TODO: only list what was actually observed in traces. Candidates to confirm or delete (do not keep one that did not happen):
+Observed so far (live runs, see the note at the top; add a trace screenshot for each, drop any item a trace does not support):
 
-1. Raw HTML in the context. TODO: bytes/tokens of a `fetch_page` result, and how the prompt token count grows at each later step because the history is re-sent.
-2. Rate limits / retries (`scout.model_retries`, failed `gen_ai.generate_content` spans) TODO: did it happen?
-3. Blocked pages / 403 and retry loops. TODO: real or injected? (see notes at the top)
-4. Confident answers without evidence. TODO: v1 `validation.audit` (quotes given vs quotes found on the page).
-5. Anything else the traces surprised me with. TODO
+1. **v1: raw HTML in the context.** One `fetch_page` result is raw HTML; the history is re-sent every turn, so input tokens per call went 1,559 -> 36,507 -> 53,441 -> 71,929. Cash prize came back "MIXED" and nothing was verified. TODO: bytes/tokens of the `fetch_page` span.
+2. **v2: cheaper per call, slower overall.** Input tokens -52%, but 10 model calls, six `extract_sections` calls one after another, and the run ended on the step cap (forced finish at step 10). Total 83.5 s against 17.8 s for v1. TODO: trace screenshot showing the staircase of sequential tool spans.
+3. **v2: a 59 s model call.** Steps 7 and 8 each retried twice; step 8 took 59,197 ms. The retry loop discarded the error, so the trace could not say why. TODO: after a v2/v3 re-run, state the cause from `steps[].retries[]` / the `retry.backoff` spans (status, code, quota metric, server delay). Do not claim it was a 429 unless a record says so.
+4. Blocked pages / 403 and retry loops. TODO: real or injected? (see notes at the top)
+5. Confident answers without evidence. TODO: v1 `validation.audit` (quotes given vs quotes found on the page).
+6. Anything else the traces surprised me with. TODO
 
 ### How I fixed it
 
-TODO: one subsection per observed problem, each with "trace before / trace after". The fixes that exist in v2:
+**v1 to v2** (fixed what the first traces showed):
 
 - `fetch_page` returns an id, title, size, outline; `extract_sections` returns only the paragraphs around keywords.
 - Typed errors for blocked / not found / rate limited, a suggested fallback tool, and the rule that a URL is never requested again after a refusal and at most once more after a transient failure.
 - Step cap with `finish` forced on the last step, output token cap.
 - Verdict validated with zod; every claim must have a quote that really occurs in a fetched page, otherwise it is forced to "unverified".
 
-Eval table (`npm run eval`): TODO paste the v1 and v2 tables. Say which cases are verified and which are not graded.
+**v2 to v3** (fixed what the v2 traces showed; v1 and v2 stay in the repo unchanged for the comparison):
+
+- *Fewer model calls.* `fetch_pages(urls[])` downloads up to six pages in parallel; `extract_sections` takes several page ids and many keywords in one call; several function calls in one model turn run concurrently (fetches first, then `extract_sections`, then `finish`), so "fetch the linked rules pages and extract from everything" is one turn.
+- *Flat context.* After the model has seen a tool result, older results are replaced in the history by a digest (page ids, titles, the keyword-bearing lines, quotable verbatim). Only the latest tool turn stays in full. Evidence is still checked against the page store, not against the prompt. TODO: chart of `steps[].context_chars` for v2 vs v3.
+- *Retries you can see and that cannot run away.* Exponential backoff with full jitter, the server's `retryDelay` honoured, a 30 s cap on total waiting per model call (give up early instead of a 59 s stall), transport errors retried. Every retry is a record in the run JSON and its own `retry.backoff` span with `scout.retry.status`, `scout.retry.error_code`, `scout.retry.quota_metric`, `scout.retry.server_delay_ms`. TODO: screenshot of a trace with a retry span next to the failed `gen_ai.generate_content`; only if one actually happened (it can be provoked on a free-tier key with several quick runs).
+- *A budget the model can see.* The first prompt and every tool result carry the number of model calls left and an instruction to finish; the last call only allows `finish`. Target: 5 calls or fewer. TODO: did it get there? (`totals.steps`)
+- Same evidence enforcement as v2.
+
+Eval table (`npm run eval`): TODO paste the v1, v2 and v3 tables. Say which cases are verified and which are not graded.
 
 ## Traces and Screenshots
 
@@ -99,6 +121,8 @@ REQUIRED by the template. TODO:
 
 - Sentry trace of a v1 run (screenshot + link if public)
 - Sentry trace of a v2 run
+- Sentry trace of a v3 run (batched fetch, one extraction turn, pruned context)
+- A `retry.backoff` span with its `scout.retry.*` attributes, next to the failed model call (only if it happened)
 - Agents / AI view overview
 - Conversations view
 - A failed tool call (`execute_tool` span with error status)

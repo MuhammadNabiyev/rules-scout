@@ -48,14 +48,33 @@ export interface LlmClient {
   generate(call: LlmCall): Promise<LlmResult>;
 }
 
+export interface LlmErrorExtra {
+  /** API status string, e.g. RESOURCE_EXHAUSTED, UNAVAILABLE, or NETWORK_ERROR for transport failures */
+  code?: string | null;
+  /** quota that was exceeded (QuotaFailure.violations[].quotaMetric), e.g. ...generate_content_free_tier_requests */
+  quotaMetric?: string | null;
+  quotaId?: string | null;
+  /** the human readable part of the API error message */
+  detail?: string | null;
+}
+
 export class LlmError extends Error {
+  readonly code: string | null;
+  readonly quotaMetric: string | null;
+  readonly quotaId: string | null;
+  readonly detail: string | null;
   constructor(
     message: string,
     public readonly status: number | null,
     public readonly retryDelayMs: number | null,
+    extra: LlmErrorExtra = {},
   ) {
     super(message);
     this.name = 'LlmError';
+    this.code = extra.code ?? null;
+    this.quotaMetric = extra.quotaMetric ?? null;
+    this.quotaId = extra.quotaId ?? null;
+    this.detail = extra.detail ?? null;
   }
 }
 
@@ -87,6 +106,53 @@ export function toLlmResult(resp: GenerateContentResponse): LlmResult {
     responseId: resp.responseId ?? null,
     modelVersion: resp.modelVersion ?? null,
   };
+}
+
+export interface ParsedApiError {
+  code: string | null;
+  detail: string | null;
+  retryDelayMs: number | null;
+  quotaMetric: string | null;
+  quotaId: string | null;
+}
+
+/**
+ * @google/genai throws ApiError whose message is JSON.stringify of the response body:
+ * {"error":{"code":429,"message":"...","status":"RESOURCE_EXHAUSTED","details":[{"@type":".../google.rpc.RetryInfo","retryDelay":"28s"},
+ *  {"@type":".../google.rpc.QuotaFailure","violations":[{"quotaMetric":"...","quotaId":"..."}]}]}}
+ * This pulls out what is needed to say WHY a call was retried.
+ */
+export function parseApiError(message: string): ParsedApiError {
+  const out: ParsedApiError = { code: null, detail: null, retryDelayMs: parseRetryDelayMs(message), quotaMetric: null, quotaId: null };
+  try {
+    const body = JSON.parse(message) as { error?: { message?: string; status?: string; details?: Array<Record<string, any>> } };
+    const err = body.error;
+    if (err) {
+      out.code = typeof err.status === 'string' ? err.status : null;
+      out.detail = typeof err.message === 'string' ? err.message : null;
+      for (const d of err.details ?? []) {
+        const type = String(d['@type'] ?? '');
+        if (type.endsWith('RetryInfo') && typeof d.retryDelay === 'string') {
+          const m = /^(\d+(?:\.\d+)?)s$/.exec(d.retryDelay);
+          if (m) out.retryDelayMs = Math.ceil(parseFloat(m[1] as string) * 1000);
+        }
+        if (type.endsWith('QuotaFailure') && Array.isArray(d.violations) && d.violations[0]) {
+          out.quotaMetric = typeof d.violations[0].quotaMetric === 'string' ? d.violations[0].quotaMetric : null;
+          out.quotaId = typeof d.violations[0].quotaId === 'string' ? d.violations[0].quotaId : null;
+        }
+      }
+    }
+  } catch {
+    /* not JSON: keep the regex-derived delay only */
+  }
+  return out;
+}
+
+const NETWORK_CODES = new Set(['ECONNRESET', 'ETIMEDOUT', 'ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EPIPE', 'UND_ERR_SOCKET', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT']);
+export function isNetworkError(e: unknown): boolean {
+  if (!(e instanceof Error)) return false;
+  const code = (e as { cause?: { code?: string } }).cause?.code ?? (e as { code?: string }).code;
+  return (e instanceof TypeError && /fetch failed/i.test(e.message)) || (code !== undefined && NETWORK_CODES.has(code));
 }
 
 /** Prefer the structured RetryInfo ("retryDelay": "4s"); fall back to "Please retry in 3.5s" in the message text. */
@@ -130,7 +196,11 @@ export function createGeminiClient(opts: GeminiClientOptions): LlmClient {
         });
         return toLlmResult(resp);
       } catch (e) {
-        if (e instanceof ApiError) throw new LlmError(e.message, e.status, parseRetryDelayMs(e.message));
+        if (e instanceof ApiError) {
+          const p = parseApiError(e.message);
+          throw new LlmError(e.message, e.status, p.retryDelayMs, { code: p.code, quotaMetric: p.quotaMetric, quotaId: p.quotaId, detail: p.detail });
+        }
+        if (isNetworkError(e)) throw new LlmError((e as Error).message, null, null, { code: 'NETWORK_ERROR' });
         throw e;
       }
     },

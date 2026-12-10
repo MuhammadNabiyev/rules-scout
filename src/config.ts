@@ -1,6 +1,7 @@
 // Central configuration: env parsing, defaults, entrant profile.
 
-export type Version = 'v1' | 'v2';
+export type Version = 'v1' | 'v2' | 'v3';
+export const VERSIONS: readonly Version[] = ['v1', 'v2', 'v3'];
 
 /** Default model. Override with GEMINI_MODEL. */
 export const DEFAULT_MODEL = 'gemini-3.5-flash';
@@ -23,7 +24,7 @@ export const DEFAULT_PROFILE: EntrantProfile = {
 };
 
 export function isVersion(v: unknown): v is Version {
-  return v === 'v1' || v === 'v2';
+  return v === 'v1' || v === 'v2' || v === 'v3';
 }
 
 export function agentName(version: Version): string {

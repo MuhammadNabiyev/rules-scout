@@ -1,4 +1,4 @@
-// npm run scout -- <url> [--version v1|v2] [options]
+// npm run scout -- <url> [--version v1|v2|v3] [options]
 import { parseArgs } from 'node:util';
 import * as Sentry from '@sentry/node';
 import { createGeminiClient } from './agent/llm.ts';
@@ -25,10 +25,10 @@ export const SCOUT_OPTIONS = {
 
 const USAGE = `Rules Scout: check a hackathon/challenge page for eligibility, prizes and deadline.
 
-  npm run scout -- <url> [--version v1|v2] [options]
+  npm run scout -- <url> [--version v1|v2|v3] [options]
 
 Options
-  --version v1|v2        agent version (default v2)
+  --version v1|v2|v3     agent version (default v2)
   --country <name>       entrant country (default ${DEFAULT_PROFILE.country})
   --team                 entrant is a team (default: solo)
   --age <n>              entrant age (default ${DEFAULT_PROFILE.age})
@@ -57,7 +57,7 @@ async function main(): Promise<number> {
   }
   const url = positionals[0] as string;
   if (!isVersion(values.version)) {
-    console.error(`--version must be v1 or v2 (got "${values.version}")`);
+    console.error(`--version must be v1, v2 or v3 (got "${values.version}")`);
     return 2;
   }
   try {

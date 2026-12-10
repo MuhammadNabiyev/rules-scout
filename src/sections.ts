@@ -7,8 +7,16 @@ export interface Section {
   text: string;
 }
 
+export interface HitLine {
+  line_no: number;
+  text: string;
+  matched: string[];
+}
+
 export interface SectionsResult {
   sections: Section[];
+  /** only with includeHitLines: the lines that contain a keyword (not their context), for building digests */
+  hit_lines?: HitLine[];
   total_matches: number;
   returned_chars: number;
   truncated: boolean;
@@ -22,6 +30,8 @@ export interface SectionOptions {
   maxChars?: number;
   /** cap on hit lines per keyword, so one very common word cannot flood the result */
   maxHitsPerKeyword?: number;
+  /** also return the keyword-bearing lines on their own (v3 uses them to digest old tool results) */
+  includeHitLines?: boolean;
 }
 
 function keywordRegex(k: string): RegExp {
@@ -80,8 +90,13 @@ export function extractSections(text: string, keywords: string[], opts: SectionO
     sections.push({ lines: [w.start + 1, w.end + 1], matched: [...w.matched], text: body });
   }
 
+  const hitLines: HitLine[] | undefined = opts.includeHitLines
+    ? [...hitsByLine.entries()].sort((a, b) => a[0] - b[0]).map(([i, ks]) => ({ line_no: i + 1, text: lines[i] as string, matched: [...ks] }))
+    : undefined;
+
   return {
     sections,
+    ...(hitLines ? { hit_lines: hitLines } : {}),
     total_matches: totalMatches,
     returned_chars: used,
     truncated,

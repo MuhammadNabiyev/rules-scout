@@ -1,4 +1,4 @@
-// npm run eval -- --version v1|v2 [--case <id>] [--delay-ms 4000] [--inject-block devpost.com]
+// npm run eval -- --version v1|v2|v3 [--case <id>] [--delay-ms 4000] [--inject-block devpost.com]
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -105,7 +105,7 @@ async function main(): Promise<number> {
     allowPositionals: false,
   });
   if (!isVersion(values.version)) {
-    console.error(`--version must be v1 or v2 (got "${values.version}")`);
+    console.error(`--version must be v1, v2 or v3 (got "${values.version}")`);
     return 2;
   }
   let env;

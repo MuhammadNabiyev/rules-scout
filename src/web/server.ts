@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { RunSummary } from '../agent/run.ts';
-import { getModelName, isVersion } from '../config.ts';
+import { getModelName, isVersion, type Version } from '../config.ts';
 import { DEFAULT_RUNS_DIR, loadRuns } from '../runs.ts';
 
 export const PORT = 4317;
@@ -46,7 +46,7 @@ export function isAllowedRequest(host: string | undefined, origin: string | unde
   return true;
 }
 
-export function validateScoutRequest(body: unknown): { ok: true; url: string; version: 'v1' | 'v2'; injectBlock: string | null } | { ok: false; error: string } {
+export function validateScoutRequest(body: unknown): { ok: true; url: string; version: Version; injectBlock: string | null } | { ok: false; error: string } {
   const b = (body ?? {}) as Record<string, unknown>;
   if (typeof b.url !== 'string') return { ok: false, error: 'url is required' };
   let u: URL;
@@ -56,7 +56,7 @@ export function validateScoutRequest(body: unknown): { ok: true; url: string; ve
     return { ok: false, error: 'url is not a valid URL' };
   }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return { ok: false, error: 'only http(s) URLs are supported' };
-  if (!isVersion(b.version)) return { ok: false, error: 'version must be v1 or v2' };
+  if (!isVersion(b.version)) return { ok: false, error: 'version must be v1, v2 or v3' };
   return { ok: true, url: u.toString(), version: b.version, injectBlock: b.simulateBlock === true ? 'devpost.com' : null };
 }
 

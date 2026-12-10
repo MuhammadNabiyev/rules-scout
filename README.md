@@ -9,11 +9,11 @@ Output: a structured verdict and a readable report with, for each of `eligible_c
 - a short **verbatim evidence quote** and the URL it came from,
 - or `unverified` when the quote is missing or does not occur on a page the agent actually fetched. Never a guess.
 
-There are two versions of the agent, selectable with `--version v1|v2`. v1 is the realistic naive first attempt; v2 contains the fixes. The write-up is about the traces that explain the difference. See [docs/POST.md](docs/POST.md) (a skeleton: all numbers are TODO until live runs exist).
+There are three versions of the agent, selectable with `--version v1|v2|v3`. v1 is the realistic naive first attempt; v2 fixes what v1's traces showed; v3 fixes what v2's traces showed (too many sequential model calls, a 59 s stall nobody could explain). All three stay in the repo so the traces can be compared. The write-up is about the traces that explain the differences. See [docs/POST.md](docs/POST.md) (a skeleton: v3 numbers are TODO until it has been run live).
 
 ## Status
 
-Everything here builds and `npm test` passes **without any API key**. The agent has not been run against the live Gemini API by the author of this code (no key was available while building), so this repo contains no live performance numbers. Run `npm run eval` yourself and take numbers from `runs/*.json` and from Sentry.
+Everything here builds and `npm test` passes **without any API key** (mock Gemini, mock sites, in-memory Sentry transport). v1 and v2 were run live once each on 2026-12-10 (`gemini-3.5-flash`, real Sentry; one run each, so these are single runs, not medians): v1 used 163,436 input tokens in 4 calls (17.8 s); v2 used 77,975 in 10 calls (83.5 s, one call alone took 59.2 s after two retries whose cause was not recorded). **v3 was built from those findings and has not been run live**: this repo contains no live v3 numbers. Run `npm run eval -- --version v3` yourself and take numbers from `runs/*.json` and from Sentry.
 
 ## Setup
 
@@ -43,15 +43,15 @@ The CLI reads **only** environment variables (no `.env` loading) and exits with 
 ## Commands
 
 ```
-npm run scout -- <url> [--version v2] [--country X] [--team] [--age N] [--student] [--model M] [--json] [--no-sentry]
-npm run eval  -- --version v1|v2 [--case <id>] [--delay-ms 6000]
+npm run scout -- <url> [--version v1|v2|v3] [--country X] [--team] [--age N] [--student] [--model M] [--json] [--no-sentry]
+npm run eval  -- --version v1|v2|v3 [--case <id>] [--delay-ms 6000]
 npm run web                      # http://127.0.0.1:4317
 npm test
 ```
 
 - `scout` prints the verdict report, the run totals and the trace id, and writes `runs/<timestamp>-<version>.json`.
 - `eval` runs every case in `eval/cases.json` sequentially (one Sentry trace and one conversation each) and prints a table: per case, correct / unknown / wrong, steps, tokens in/out, latency, estimated cost, tool errors; plus a per-field strip. Use `--delay-ms` on free-tier keys (requests-per-minute limits). The table is also saved as `runs/eval-*.json`.
-- `web` is a tiny local UI (paste URL, segmented v1/v2 toggle, verdict card with evidence quotes, "view trace in Sentry" link, v1-vs-v2 comparison and run history). Each run is a child process of the CLI, so every run gets its own Sentry environment and flush. It listens on 127.0.0.1 only and rejects foreign `Host`/`Origin` headers. Minimal styling on purpose.
+- `web` is a tiny local UI (paste URL, segmented v1/v2/v3 toggle, verdict card with evidence quotes, "view trace in Sentry" link, v1/v2/v3 comparison and run history). Each run is a child process of the CLI, so every run gets its own Sentry environment and flush. It listens on 127.0.0.1 only and rejects foreign `Host`/`Origin` headers. Minimal styling on purpose.
 - Keyless smoke tests of the real entry points: `npm run verify:tracing` (real SDK + local mock Gemini + in-memory Sentry transport, prints the captured span tree), `npm run e2e:local` (real CLI + `src/instrument.ts` + real HTTP transport into a local sink; fetches the real DEV page), `npm run e2e:web` (web server end to end).
 
 ### Eval set
@@ -68,17 +68,21 @@ npm test
                             |
                       src/agent/run.ts
    +---------------------------------------------------------------+
-   | span gen_ai.invoke_agent  "invoke_agent Rules Scout v2"        |  manual
+   | span gen_ai.invoke_agent  "invoke_agent Rules Scout v3"        |  manual
    |   loop (max steps):                                            |
+   |     history view (v3: older tool results -> digests,           |
+   |                        remaining budget added)                 |
    |     LlmClient.generate()  --> @google/genai --> Gemini         |
    |         span gen_ai.generate_content  (model, tokens, I/O)     |  automatic
    |           span http.client POST generativelanguage...          |  automatic
-   |     for each function call:                                    |
+   |     on 429/5xx: span retry.backoff (status, code, quota,       |  manual
+   |                 server delay, wait), then try again            |
+   |     for each function call (v3: fetches, then extract):        |
    |         span gen_ai.execute_tool "execute_tool <name>"         |  manual
    |           span http.client GET <page>                          |  automatic
    |   finish -> verdict -> evidence check (v2) -> runs/*.json      |
    +---------------------------------------------------------------+
-        tools:  fetch_page   devpost_listing   extract_sections (v2)   finish
+        tools:  fetch_page (v1/v2) | fetch_pages (v3)   devpost_listing   extract_sections (v2/v3)   finish
                     |               |                  |
                 src/http.ts     src/html.ts       src/sections.ts      src/verdict.ts (zod)
               (SSRF guard,    (HTML -> text,
@@ -86,20 +90,39 @@ npm test
                byte cap)
 ```
 
-## v1 vs v2
+## v1 vs v2 vs v3
 
-| | v1 (naive) | v2 (fixed) |
-|---|---|---|
-| `fetch_page` result | raw HTML, first 200,000 chars, straight into the model context | `page_id`, title, size, headings outline, relevant links (no text) |
-| reading a page | the model reads the HTML | `extract_sections(page_id, keywords)`: only paragraphs around keyword hits, capped at 6,000 chars |
-| HTTP 403 / 404 / 5xx | returned as plain text (the error page body) | typed error (`blocked`, `not_found`, `rate_limited`, `server_error`, `network`, ...) with a suggested fallback (`devpost_listing`) |
-| retries | none tracked, the model may repeat forever | a blocked URL is never requested again; a transient failure gets exactly one retry |
-| step budget | 30 model calls (a safety fuse only) | 10, and `finish` is forced on the last step |
-| output tokens | uncapped | `maxOutputTokens: 4096` |
-| verdict | whatever the model sends is accepted | zod schema; every non-"unknown" claim needs a quote that **really occurs** in a fetched page, else it is forced to `unverified` (the original claim is kept in `claimed`) |
-| evidence audit | quotes are audited (`validation.audit`) but nothing is changed | enforced |
+| | v1 (naive) | v2 (fixed) | v3 (batched) |
+|---|---|---|---|
+| fetching | `fetch_page`: raw HTML, first 200,000 chars, straight into the model context | `fetch_page`: `page_id`, title, size, headings outline, relevant links (no text) | `fetch_pages(urls[])`: up to 6 pages **in parallel**, same per-page result as v2; a failed URL is a typed error inside a successful call |
+| reading a page | the model reads the HTML | `extract_sections(page_id, keywords)`: paragraphs around keyword hits, capped at 6,000 chars | `extract_sections(page_ids?, keywords)`: **several pages, many keywords, one call** (default: every cached page), capped at 7,000 chars in total |
+| calls in one model turn | run concurrently | run concurrently | fetches first, then `extract_sections` (so it sees pages fetched in the same turn), then `finish` |
+| history | everything, every turn | everything, every turn | only the latest tool turn in full; older tool results are replaced by a **digest** (page ids, titles, up to 6 keyword-bearing lines per page cut at 220 chars) |
+| HTTP 403 / 404 / 5xx | returned as plain text (the error page body) | typed error (`blocked`, `not_found`, `rate_limited`, `server_error`, `network`, ...) with a suggested fallback (`devpost_listing`) | same |
+| URL retries | none tracked, the model may repeat forever | a blocked URL is never requested again; a transient failure gets exactly one retry | same |
+| model-call retries | 429/500/503/504, max 3, server `retryDelay` or 2 s * 2^n, capped at 45 s | same | 429/500/503/504 **and dropped connections**, max 4, exponential backoff with **full jitter** (server `retryDelay` + a little jitter), at most **30 s of total waiting** per model call, then fail fast |
+| retries visible | `model_retries` count only | count, plus each retry (status, API code, quota metric, server delay, wait) in the run JSON and as a `retry.backoff` span | same as v2 with v3's policy |
+| step budget | 30 model calls (a safety fuse only) | 10, and `finish` is forced on the last step | 6, `finish` forced on the last; the model is **told** the calls remaining in the first prompt and in every tool result, with a target of 5 |
+| output tokens | uncapped | `maxOutputTokens: 4096` | same as v2 |
+| verdict | whatever the model sends is accepted | zod schema; every non-"unknown" claim needs a quote that **really occurs** in a fetched page, else it is forced to `unverified` (the original claim is kept in `claimed`) | same as v2 |
+| evidence audit | quotes are audited (`validation.audit`) but nothing is changed | enforced | enforced |
 
-Both versions: Gemini function calling in `ANY` mode (the model must call a tool every turn and ends with `finish`), retries of HTTP 429/503/500/504 from the model API (max 3, honouring the server's `retryDelay`).
+All versions: Gemini function calling in `ANY` mode (the model must call a tool every turn and ends with `finish`). Retries of the model call are v1/v2 `RETRY_LEGACY` and v3 `RETRY_V3` in `src/agent/retry.ts`.
+
+The caps in v3 (7,000 chars per extraction, 6 digest lines of 220 chars, keep 1 recent tool turn, 30 s retry budget, 6 steps with a target of 5) are design choices, not tuned values; they are constants in `src/tools/extractSectionsTool.ts`, `src/agent/run.ts` and `src/agent/retry.ts`.
+
+### Why a retry happened (v3 and v2 records)
+
+The `@google/genai` error carries the whole API error body in its message. `parseApiError` (`src/agent/llm.ts`) pulls out the API status (`RESOURCE_EXHAUSTED`, `UNAVAILABLE`, ...), the human message, the delay the server asked for (`RetryInfo.retryDelay`) and the quota that was hit (`QuotaFailure.violations[].quotaMetric`, which separates a per-minute request limit from a token limit). `src/agent/retry.ts` stores one record per retry in `steps[].retries[]` of the run JSON (a failed step keeps its records and `failure.reason`: `non_retryable`, `retries_exhausted` or `retry_budget_exhausted`) and wraps the wait in a `retry.backoff` span:
+
+```
+retry.backoff  "retry_backoff #1 after 429 RESOURCE_EXHAUSTED"
+  scout.step, scout.retry.attempt, scout.retry.wait_ms, scout.retry.policy_jitter
+  scout.retry.status, scout.retry.error_code, scout.retry.quota_metric, scout.retry.server_delay_ms, scout.retry.message
+  error.type = RESOURCE_EXHAUSTED
+```
+
+so a long gap between two `gen_ai.generate_content` spans is attributable to a specific API error. `npm run scout` prints one `Retry:` line per retry.
 
 ## Sentry integration (what is automatic, what is manual)
 
@@ -107,9 +130,9 @@ Docs followed: [Agent Tracing for Node](https://docs.sentry.io/platforms/javascr
 
 - **SDK**: `@sentry/node` 11.25.0 (v11 is current; auto-instrumentation of AI SDKs starts at 11.0.0). `tracesSampleRate: 1.0`, `environment` = agent version, `tracePropagationTargets: []` (so `sentry-trace`/`baggage` headers are not sent to devpost.com, dev.to or Google). No `sendDefaultPii`: in v11 `recordInputs`/`recordOutputs` default to on and are set explicitly.
 - **Automatic**: `googleGenAIIntegration({ recordInputs: true, recordOutputs: true })` creates one span per `models.generateContent` call. It needs the runtime hook, hence `--import ./src/instrument.ts` in every npm script. Observed op/name: `gen_ai.generate_content` / `generate_content <model>` (not `gen_ai.chat`), with `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` (thinking tokens included), `gen_ai.conversation.id`, input/output messages and tool definitions. Outgoing `fetch` calls are traced by the SDK as `http.client` child spans.
-- **Manual**: `gen_ai.invoke_agent` (`invoke_agent Rules Scout v1|v2`) around the run, `gen_ai.execute_tool` (`execute_tool <tool>`) around each tool call, following the documented attribute names (`gen_ai.agent.name`, `gen_ai.tool.name`, `gen_ai.tool.call.arguments`, `gen_ai.tool.call.result` (truncated to 2,000 chars), `error.type`, span status set to error with the error type as message on failure).
+- **Manual**: `gen_ai.invoke_agent` (`invoke_agent Rules Scout v1|v2|v3`) around the run, `gen_ai.execute_tool` (`execute_tool <tool>`) around each tool call, `retry.backoff` around each wait between model-call attempts, following the documented attribute names (`gen_ai.agent.name`, `gen_ai.tool.name`, `gen_ai.tool.call.arguments`, `gen_ai.tool.call.result` (truncated to 2,000 chars), `error.type`, span status set to error with the error type as message on failure).
 - **Conversations**: `Sentry.setConversationId()` (one id per run, or `--conversation <id>`) and `Sentry.setUser()` inside `Sentry.withIsolationScope`, so every AI span carries `gen_ai.conversation.id` and `user.id`.
-- **Custom attributes** (`scout.*`): on the agent span `version`, `url`, `outcome`, `steps`, `tool_calls`, `tool_errors`, `tokens_in`, `tokens_out`, `tokens_total`, `thinking_tokens`, `cost_usd_estimate`, `page_bytes_raw`, `tool_output_chars`, `model_retries`, `repeated_url_fetches`, `forced_unverified`; on tool spans `tool.output_chars`, `tool.raw_bytes`, `tool.ok`, `http_status`, `step`, `fault_injected`. Aggregates deliberately do not reuse `gen_ai.usage.*` on the agent span, to avoid double counting in Sentry's token charts.
+- **Custom attributes** (`scout.*`): on the agent span `version`, `url`, `outcome`, `steps`, `tool_calls`, `tool_errors`, `tokens_in`, `tokens_out`, `tokens_total`, `thinking_tokens`, `cost_usd_estimate`, `page_bytes_raw`, `tool_output_chars`, `model_retries`, `retry_wait_ms`, `retry_policy`, `repeated_url_fetches`, `partial_tool_failures`, `max_calls_per_turn`, `context_chars_max`, `history_pruning`, `budget_aim`, `forced_unverified`; on tool spans `tool.output_chars`, `tool.raw_bytes`, `tool.ok`, `tool.batch_size`, `tool.batch_failed`, `tool.batch_error_types`, `http_status`, `step`, `fault_injected`; on retry spans `scout.retry.*` (above). Aggregates deliberately do not reuse `gen_ai.usage.*` on the agent span, to avoid double counting in Sentry's token charts.
 - The CLI/eval call `Sentry.flush()` before exit. Gen AI spans are sent as standalone span envelope items in this SDK version (`sentry.trace_lifecycle: stream`).
 
 ### Cost estimate
@@ -122,14 +145,14 @@ On 2026-12-10 the Devpost sub-pages (`/rules`) returned HTTP 200 to plain GET re
 
 ## Safety notes
 
-- Fetched pages are untrusted input (prompt injection). The v2 system prompt says so, and `fetch_page` refuses non-http(s) URLs, `localhost`, private/loopback/link-local addresses, and re-checks every redirect hop.
+- Fetched pages are untrusted input (prompt injection). The v2/v3 system prompts say so, and `fetch_page`/`fetch_pages` refuse non-http(s) URLs, `localhost`, private/loopback/link-local addresses, and re-checks every redirect hop.
 - The web UI never renders page text as HTML (`textContent` only) and sends a strict CSP.
 
 ## Limitations
 
-- Not run live yet (see Status): no real latency/token/cost figures, and the prompts have not been tuned against the real model.
+- v3 has not been run live (see Status): no real v3 latency/token/cost figures, and its prompt and caps have not been tuned against the real model. The cause of the 59 s v2 call is unknown, because the v2 run predates the retry records.
 - The evidence check proves that a quote exists on a fetched page, not that it supports the claim. Numbers and dates in the verdict are not cross-checked against the quote.
-- v2 caps output at 4,096 tokens including thinking; a model that thinks longer would hit `MAX_TOKENS` and the run ends as `no_verdict`.
+- v2 and v3 cap output at 4,096 tokens including thinking; a model that thinks longer would hit `MAX_TOKENS` and the run ends as `no_verdict`.
 - HTML to text is regex-based: JavaScript-rendered pages come back as `empty_page`, PDFs as `unsupported_content`.
 - The finish schema is sent as `parametersJsonSchema` (JSON Schema). It was verified against the SDK types and a mock server, not against the live Gemini API.
 - Trace links need `SENTRY_ORG`; the URL pattern (`https://<org>.sentry.io/explore/traces/trace/<id>/`) was not verified against a live org.

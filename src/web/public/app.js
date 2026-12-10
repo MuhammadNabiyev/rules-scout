@@ -92,7 +92,7 @@ function showRun(run) {
   renderVerdict(run);
   const t = run.totals;
   $('run-meta').replaceChildren(
-    `${t.steps} model calls, ${t.tool_calls} tool calls (${t.tool_errors} failed), ${fmtInt(t.tokens_in)} tokens in / ${fmtInt(t.tokens_out)} out, est. ${fmtUsd(t.cost_usd_estimate)}, ${fmtMs(run.latency_ms)}. `,
+    `${t.steps} model calls, ${t.tool_calls} tool calls (${t.tool_errors} failed), ${fmtInt(t.tokens_in)} tokens in / ${fmtInt(t.tokens_out)} out, est. ${fmtUsd(t.cost_usd_estimate)}, ${fmtMs(run.latency_ms)}. ${t.model_retries ? `${t.model_retries} model retries (${fmtMs(t.retry_wait_ms ?? 0)} waiting). ` : ''}`,
     traceLink(run),
     run.fault_injection?.length ? ` Fault injection was on for ${run.fault_injection.join(', ')}.` : '',
   );
@@ -101,13 +101,13 @@ function showRun(run) {
 function renderCompare(runs) {
   const tbody = $('compare').querySelector('tbody');
   tbody.replaceChildren();
-  for (const version of ['v1', 'v2']) {
+  for (const version of ['v1', 'v2', 'v3']) {
     const rs = runs.filter((r) => r.version === version);
     const med = (f) => median(rs.map(f));
     const costs = rs.map((r) => r.totals.cost_usd_estimate).filter((c) => c !== null);
     const cells = rs.length
-      ? [version, rs.length, `${rs.filter((r) => r.outcome === 'verdict').length}/${rs.length}`, med((r) => r.totals.steps), fmtInt(med((r) => r.totals.tokens_in)), fmtInt(med((r) => r.totals.tokens_out)), fmtMs(med((r) => r.latency_ms)), fmtUsd(median(costs)), rs.reduce((a, r) => a + r.totals.tool_errors, 0)]
-      : [version, 0, '-', '-', '-', '-', '-', '-', '-'];
+      ? [version, rs.length, `${rs.filter((r) => r.outcome === 'verdict').length}/${rs.length}`, med((r) => r.totals.steps), fmtInt(med((r) => r.totals.tokens_in)), fmtInt(med((r) => r.totals.tokens_out)), fmtMs(med((r) => r.latency_ms)), fmtUsd(median(costs)), rs.reduce((a, r) => a + r.totals.tool_errors, 0), rs.reduce((a, r) => a + (r.totals.model_retries ?? 0), 0)]
+      : [version, 0, '-', '-', '-', '-', '-', '-', '-', '-'];
     tbody.append(el('tr', {}, cells.map((c, i) => el(i === 0 ? 'th' : 'td', { ...(i === 0 ? { scope: 'row' } : {}), text: String(c) }))));
   }
 }

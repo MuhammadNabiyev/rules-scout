@@ -14,10 +14,11 @@ const root = resolve(import.meta.dirname, '..');
 const runsDir = await mkdtemp(join(tmpdir(), 'scout-web-'));
 const keepAlive = process.argv.includes('--keep');
 const empty = { eligible_country: { value: 'unknown' }, solo_allowed: { value: 'unknown' }, students_only: { value: 'unknown' }, cash_prize: { kind: 'unknown' }, deadline: {}, what_to_submit: { items: [] }, red_flags: [] };
-const gemini = await startMockGemini((_r, i) => {
+const gemini = await startMockGemini((r, i) => {
   const n = i % 3;
-  if (n === 0) return { json: geminiCall('fetch_page', { url: 'https://dev.to/challenges/sentry-2026-12-02' }, { prompt: 450, out: 25 }) };
-  if (n === 1) return { json: geminiCall('extract_sections', { page_id: 'p1', keywords: ['prize'] }, { prompt: 900, out: 40 }) };
+  const v3 = JSON.stringify(r.body).includes('"fetch_pages"'); // only v3 advertises the batch tool
+  if (n === 0) return { json: v3 ? geminiCall('fetch_pages', { urls: ['https://dev.to/challenges/sentry-2026-12-02'] }, { prompt: 450, out: 25 }) : geminiCall('fetch_page', { url: 'https://dev.to/challenges/sentry-2026-12-02' }, { prompt: 450, out: 25 }) };
+  if (n === 1) return { json: geminiCall('extract_sections', v3 ? { keywords: ['prize', 'eligib', 'deadline'] } : { page_id: 'p1', keywords: ['prize'] }, { prompt: 900, out: 40 }) };
   return { json: geminiCall('finish', empty, { prompt: 2400, out: 160 }) };
 });
 const { store } = makeCaptureStore();
@@ -50,7 +51,7 @@ const bad = await fetch(`${base}/api/scout`, { method: 'POST', headers: { 'conte
 console.log('bad request ->', bad.status, await bad.json());
 const evil = await fetch(`${base}/api/runs`, { headers: { origin: 'https://evil.example' } });
 console.log('evil origin ->', evil.status);
-for (const version of ['v2', 'v1']) {
+for (const version of ['v2', 'v1', 'v3']) {
   const r = await fetch(`${base}/api/scout`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: 'https://dev.to/challenges/sentry-2026-12-02', version }) });
   const j: any = await r.json();
   console.log(`scout ${version} ->`, r.status, j.run ? `${j.run.outcome} steps=${j.run.totals.steps} tool_output_chars=${j.run.totals.tool_output_chars} env=${j.run.version}` : j);

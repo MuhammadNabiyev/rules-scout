@@ -156,6 +156,8 @@ export async function devpostListingV2(args: Record<string, unknown>, ctx: ToolC
       count: items.length,
       results: items,
     },
+    // v3 context pruning: the quotable values stay, the instruction text goes
+    digest: { source_url: page.url, count: items.length, results: items.slice(0, 5) },
   };
 }
 

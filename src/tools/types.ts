@@ -14,6 +14,13 @@ export interface ToolOutcome {
   rawBytes?: number;
   /** response was synthesised by the fault injector */
   faultInjected?: boolean;
+  /**
+   * Short stand-in for `output` that replaces it in the history once the result has been used (v3 context pruning).
+   * Keeps what the model still needs, e.g. page ids and the keyword-bearing lines it may quote.
+   */
+  digest?: unknown;
+  /** batch tools: how many items were requested and how many failed (the call is ok when at least one succeeded) */
+  batch?: { size: number; failed: number; errorTypes: string[] };
 }
 
 export interface AgentState {

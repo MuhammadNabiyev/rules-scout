@@ -21,10 +21,12 @@
 
       <fieldset class="segmented">
         <legend>Agent version</legend>
-        <input type="radio" id="version-v2" name="version" value="v2" checked>
-        <label for="version-v2">v2 <small>fixed</small></label>
         <input type="radio" id="version-v1" name="version" value="v1">
         <label for="version-v1">v1 <small>naive</small></label>
+        <input type="radio" id="version-v2" name="version" value="v2" checked>
+        <label for="version-v2">v2 <small>fixed</small></label>
+        <input type="radio" id="version-v3" name="version" value="v3">
+        <label for="version-v3">v3 <small>batched</small></label>
       </fieldset>
 
       <label class="check" for="simulate">
@@ -44,12 +46,12 @@
     </section>
 
     <section aria-labelledby="compare-title">
-      <h2 id="compare-title">v1 vs v2</h2>
+      <h2 id="compare-title">v1 vs v2 vs v3</h2>
       <p class="hint">Medians over all runs in <code>runs/</code>. Tokens are model input/output; cost is an estimate (see README).</p>
       <div class="table-wrap">
         <table id="compare">
           <thead>
-            <tr><th scope="col">version</th><th scope="col">runs</th><th scope="col">verdicts</th><th scope="col">steps</th><th scope="col">tokens in</th><th scope="col">tokens out</th><th scope="col">latency</th><th scope="col">est. cost</th><th scope="col">tool errors</th></tr>
+            <tr><th scope="col">version</th><th scope="col">runs</th><th scope="col">verdicts</th><th scope="col">steps</th><th scope="col">tokens in</th><th scope="col">tokens out</th><th scope="col">latency</th><th scope="col">est. cost</th><th scope="col">tool errors</th><th scope="col">model retries</th></tr>
           </thead>
           <tbody></tbody>
         </table>
