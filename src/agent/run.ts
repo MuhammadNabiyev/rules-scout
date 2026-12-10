@@ -281,6 +281,8 @@ export async function runScout(input: RunInput): Promise<RunSummary> {
     http: input.http ?? httpGet,
     injectBlock: input.injectBlock ?? [],
     state,
+    // v3 only: fetch_pages accepts the input URL and links seen on fetched pages, nothing the model made up
+    ...(input.version === 'v3' ? { startUrl: input.url } : {}),
   };
   const budgetAim = cfg.budgetAim === null ? null : Math.min(cfg.budgetAim, maxSteps);
   const prompt = userPrompt(input.url, profile, started.toISOString().slice(0, 10), budgetAim === null ? undefined : { maxSteps, aim: budgetAim });
@@ -476,7 +478,7 @@ export async function runScout(input: RunInput): Promise<RunSummary> {
           }
         } finally {
           const totals = computeTotals(steps, toolCalls);
-          const verdict = state.rawVerdict ? normalizeVerdict(state.rawVerdict, { mode: cfg.enforceEvidence ? 'enforced' : 'none', corpus: ctx.pages.corpus() }) : null;
+          const verdict = state.rawVerdict ? normalizeVerdict(state.rawVerdict, { mode: cfg.enforceEvidence ? 'enforced' : 'none', corpus: ctx.pages.corpus(), tolerant: input.version === 'v3' }) : null;
           rs.totals = totals;
           rs.verdict = verdict;
           agentSpan.setAttributes({

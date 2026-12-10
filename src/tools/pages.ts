@@ -10,6 +10,8 @@ export interface StoredPage {
   rawBytes: number;
   outline: string[];
   kind: 'html' | 'listing';
+  /** every http(s) link seen on the page (absolute). v3 only uses it to decide which URLs may be fetched; empty for listings and v1 pages. */
+  anchors?: Array<{ text: string; url: string }>;
   /** extra renderings of the same data that evidence quotes may match (v3 devpost listing: the JSON the model actually saw); not shown by extract_sections */
   evidenceExtra?: string[];
 }
@@ -28,6 +30,10 @@ export class PageStore {
 
   get(id: string): StoredPage | undefined {
     return this.pages.get(id.trim());
+  }
+
+  list(): StoredPage[] {
+    return [...this.pages.values()];
   }
 
   ids(): string[] {

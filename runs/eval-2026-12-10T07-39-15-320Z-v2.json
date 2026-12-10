@@ -1,0 +1,199 @@
+{
+  "schema": "rules-scout.eval/1",
+  "version": "v2",
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T07:39:15.320Z",
+  "fault_injection": [],
+  "fields": [
+    "eligible_country",
+    "solo_allowed",
+    "students_only",
+    "cash_prize_kind",
+    "cash_prize_total_usd",
+    "deadline_date"
+  ],
+  "stopped": null,
+  "quota_waits": [
+    {
+      "case_id": "devpost-cognizant",
+      "waited_ms": 54690,
+      "quota_metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests"
+    }
+  ],
+  "rows": [
+    {
+      "case_id": "dev-sentry",
+      "url": "https://dev.to/challenges/sentry-2026-12-02",
+      "verified": true,
+      "run_file": "runs\\20261210-073719-064-v2.json",
+      "trace_id": "e53b075320904be2868d7b372b959736",
+      "outcome": "verdict",
+      "fields": {
+        "eligible_country": "n/a",
+        "solo_allowed": "correct",
+        "students_only": "n/a",
+        "cash_prize_kind": "correct",
+        "cash_prize_total_usd": "correct",
+        "deadline_date": "correct"
+      },
+      "counts": {
+        "correct": 4,
+        "unknown": 0,
+        "wrong": 0,
+        "graded": 4
+      },
+      "tokens_in": 42113,
+      "tokens_out": 920,
+      "latency_ms": 10699,
+      "cost_usd_estimate": 0.0149339,
+      "tool_errors": 0,
+      "tool_calls": 7,
+      "steps": 7
+    },
+    {
+      "case_id": "dev-presage",
+      "url": "https://dev.to/challenges/presage-2026-12-09",
+      "verified": true,
+      "run_file": "runs\\20261210-073734-775-v2.json",
+      "trace_id": "059ae85286dc45e38ceffd6e18aa9a07",
+      "outcome": "verdict",
+      "fields": {
+        "eligible_country": "n/a",
+        "solo_allowed": "n/a",
+        "students_only": "n/a",
+        "cash_prize_kind": "correct",
+        "cash_prize_total_usd": "correct",
+        "deadline_date": "n/a"
+      },
+      "counts": {
+        "correct": 2,
+        "unknown": 0,
+        "wrong": 0,
+        "graded": 2
+      },
+      "tokens_in": 53686,
+      "tokens_out": 1016,
+      "latency_ms": 7766,
+      "cost_usd_estimate": 0.0186458,
+      "tool_errors": 0,
+      "tool_calls": 8,
+      "steps": 8
+    },
+    {
+      "case_id": "devpost-zyrelyx",
+      "url": "https://zyrelyx-global-ai-hackathon.devpost.com/",
+      "verified": false,
+      "run_file": "runs\\20261210-073747-549-v2.json",
+      "trace_id": "f20dfa159d2f4e7bb7b1e1002c8a4528",
+      "outcome": "verdict",
+      "fields": {
+        "eligible_country": "n/a",
+        "solo_allowed": "n/a",
+        "students_only": "n/a",
+        "cash_prize_kind": "n/a",
+        "cash_prize_total_usd": "n/a",
+        "deadline_date": "n/a"
+      },
+      "counts": {
+        "correct": 0,
+        "unknown": 0,
+        "wrong": 0,
+        "graded": 0
+      },
+      "tokens_in": 7228,
+      "tokens_out": 547,
+      "latency_ms": 3678,
+      "cost_usd_estimate": 0.0035359,
+      "tool_errors": 1,
+      "tool_calls": 3,
+      "steps": 3
+    },
+    {
+      "case_id": "devpost-cloud9",
+      "url": "https://cloud9.devpost.com/",
+      "verified": false,
+      "run_file": "runs\\20261210-073756-240-v2.json",
+      "trace_id": "a8e3869099334d468a4ff672528d1714",
+      "outcome": "model_error",
+      "fields": {
+        "eligible_country": "n/a",
+        "solo_allowed": "n/a",
+        "students_only": "n/a",
+        "cash_prize_kind": "n/a",
+        "cash_prize_total_usd": "n/a",
+        "deadline_date": "n/a"
+      },
+      "counts": {
+        "correct": 0,
+        "unknown": 0,
+        "wrong": 0,
+        "graded": 0
+      },
+      "tokens_in": 4541,
+      "tokens_out": 43,
+      "latency_ms": 5450,
+      "cost_usd_estimate": 0.0014698,
+      "tool_errors": 1,
+      "tool_calls": 2,
+      "steps": 3
+    },
+    {
+      "case_id": "devpost-cognizant",
+      "url": "https://cognizant-agenticweb.devpost.com/",
+      "verified": false,
+      "run_file": "runs\\20261210-073901-707-v2.json",
+      "trace_id": "f396eb8d2b484428b65d15d44b135649",
+      "outcome": "verdict",
+      "fields": {
+        "eligible_country": "n/a",
+        "solo_allowed": "n/a",
+        "students_only": "n/a",
+        "cash_prize_kind": "n/a",
+        "cash_prize_total_usd": "n/a",
+        "deadline_date": "n/a"
+      },
+      "counts": {
+        "correct": 0,
+        "unknown": 0,
+        "wrong": 0,
+        "graded": 0
+      },
+      "tokens_in": 10459,
+      "tokens_out": 581,
+      "latency_ms": 4989,
+      "cost_usd_estimate": 0.0045902,
+      "tool_errors": 1,
+      "tool_calls": 4,
+      "steps": 4
+    },
+    {
+      "case_id": "devpost-codegeist",
+      "url": "https://codegeist2026.devpost.com/",
+      "verified": true,
+      "run_file": "runs\\20261210-073911-708-v2.json",
+      "trace_id": "23ca22e2f1194dc48be29398af5346a2",
+      "outcome": "verdict",
+      "fields": {
+        "eligible_country": "n/a",
+        "solo_allowed": "unknown",
+        "students_only": "n/a",
+        "cash_prize_kind": "unknown",
+        "cash_prize_total_usd": "unknown",
+        "deadline_date": "unknown"
+      },
+      "counts": {
+        "correct": 0,
+        "unknown": 4,
+        "wrong": 0,
+        "graded": 4
+      },
+      "tokens_in": 7180,
+      "tokens_out": 541,
+      "latency_ms": 3602,
+      "cost_usd_estimate": 0.0035064999999999996,
+      "tool_errors": 1,
+      "tool_calls": 3,
+      "steps": 3
+    }
+  ]
+}

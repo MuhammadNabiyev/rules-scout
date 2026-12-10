@@ -1,0 +1,260 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-073952-veyl1",
+  "started_at": "2026-12-10T07:39:52.233Z",
+  "finished_at": "2026-12-10T07:39:56.081Z",
+  "version": "v1",
+  "agent_name": "Rules Scout v1",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://cloud9.devpost.com/",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-073952-veyl1",
+  "trace_id": "4db6e6681c8b4317a1f15eda9f1ae667",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/4db6e6681c8b4317a1f15eda9f1ae667/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 3848,
+  "totals": {
+    "steps": 4,
+    "tool_calls": 4,
+    "tool_errors": 2,
+    "tokens_in": 20575,
+    "tokens_out": 271,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.00685,
+    "page_bytes_raw": 14879,
+    "tool_output_chars": 15712,
+    "model_retries": 0,
+    "retry_wait_ms": 0,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 17504
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 828,
+      "tokens_in": 1548,
+      "tokens_out": 25,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0005269,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 276,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 677,
+      "tokens_in": 4408,
+      "tokens_out": 18,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0013674,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "devpost_listing"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 6348,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 847,
+      "tokens_in": 5876,
+      "tokens_out": 26,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0018277999999999999,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 11427,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 4,
+      "latency_ms": 1076,
+      "tokens_in": 8743,
+      "tokens_out": 202,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0031279000000000003,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 17504,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://cloud9.devpost.com/"
+      },
+      "ok": false,
+      "error_type": "http_403",
+      "http_status": 403,
+      "latency_ms": 62,
+      "output_chars": 5558,
+      "raw_bytes": 5378,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 2,
+      "name": "devpost_listing",
+      "args": {
+        "query": "cloud9"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 299,
+      "output_chars": 4575,
+      "raw_bytes": 4128,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 3,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://cloud9.devpost.com/rules"
+      },
+      "ok": false,
+      "error_type": "http_403",
+      "http_status": 403,
+      "latency_ms": 54,
+      "output_chars": 5558,
+      "raw_bytes": 5373,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 4,
+      "name": "finish",
+      "args": {
+        "deadline": {
+          "date": "2027-01-12"
+        },
+        "summary": "Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 is an online hackathon running from Nov 17, 2026 to Jan 12, 2027 with $25,000 in cash prizes. Open to adults, solo entries allowed, non-students welcome.",
+        "cash_prize": {
+          "kind": "cash",
+          "total_usd": 25000,
+          "amounts_text": "$25,000 total cash prize pool"
+        },
+        "what_to_submit": {
+          "items": [
+            "Project demo video",
+            "Software application / code repository",
+            "Written description"
+          ]
+        },
+        "eligible_country": {
+          "value": "unknown"
+        },
+        "solo_allowed": {
+          "value": "yes"
+        },
+        "red_flags": [],
+        "students_only": {
+          "value": "no"
+        }
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 0,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "unknown",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "solo_allowed": {
+      "value": "yes",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "students_only": {
+      "value": "no",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "cash_prize": {
+      "kind": "cash",
+      "total_usd": 25000,
+      "amounts_text": "$25,000 total cash prize pool",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "deadline": {
+      "date": "2027-01-12",
+      "time": null,
+      "timezone": null,
+      "status": "unchecked",
+      "evidence": null
+    },
+    "what_to_submit": {
+      "items": [
+        "Project demo video",
+        "Software application / code repository",
+        "Written description"
+      ],
+      "status": "unchecked",
+      "evidence": null
+    },
+    "red_flags": [],
+    "summary": "Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 is an online hackathon running from Nov 17, 2026 to Jan 12, 2027 with $25,000 in cash prizes. Open to adults, solo entries allowed, non-students welcome.",
+    "validation": {
+      "mode": "none",
+      "forced_unverified": [],
+      "audit": {
+        "claims_with_quote": 0,
+        "quotes_found": 0
+      }
+    }
+  },
+  "fault_injection": [],
+  "quota": null
+}

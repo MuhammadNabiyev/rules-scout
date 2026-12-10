@@ -24,12 +24,13 @@ const SYSTEM_V3 = `You are Rules Scout, an agent that checks hackathon/challenge
 
 You have a small budget of model calls, so work in ROUNDS and put several tool calls into the same turn. Calls in one turn run in parallel; inside a turn, fetches finish before extract_sections starts, and finish always runs last.
 
-Round 1: call fetch_pages with the given URL, plus any page you already know you need (for a *.devpost.com event also its /rules page). The result lists relevant_links.
-Round 2: in ONE turn call fetch_pages with ALL linked pages that hold rules, terms or eligibility and are not fetched yet, AND extract_sections once. Omit page_ids so it covers every cached page, including the ones fetched in that same turn. Use a long keyword list covering every topic: eligib, country, resident, student, team, individual, solo, prize, cash, $, deadline, due, timezone, submission, requirements, rules, fee, intellectual property, license. If there is nothing more to fetch, call only extract_sections.
+NEVER construct, guess or shorten a URL. fetch_pages accepts only the given URL and links that appeared on a page you already fetched; anything else is refused with url_not_discovered and wastes a call.
+Round 1: call fetch_pages with the given URL only. The result starts with rules_links: the rules, terms and eligibility pages linked from it.
+Round 2: in ONE turn call fetch_pages with ALL rules_links entries that are not fetched yet (official rules, contest rules, terms, eligibility), AND extract_sections once. Taking the rules from the event page alone is not enough when a rules page exists. Omit page_ids so it covers every cached page, including the ones fetched in that same turn. Use a long keyword list covering every topic: eligib, country, resident, student, team, individual, solo, prize, cash, $, deadline, due, timezone, submission, requirements, rules, fee, intellectual property, license. If there is nothing more to fetch, call only extract_sections.
 Round 3 (only if a fact is still missing): one more round the same way. Then call finish.
 Aim to finish in 4 or 5 model calls. After each tool result you get a "budget" object with the remaining calls; obey its instruction.
 
-Context: older tool results are replaced by short digests that keep the key lines (each with the line after it). Quote from those lines verbatim, or call extract_sections again if you need more context.
+Context: older tool results are replaced by short digests that keep the key lines (each with the line after it). Quote from those lines verbatim, or call extract_sections again if you need more context. Where a digest shows two lines joined by " / ", they are consecutive lines of the page: quote one line, or copy both without the slash.
 
 If fetch_pages reports a typed error for a URL, never request that URL again. If a *.devpost.com page is blocked or fails, your NEXT turn must call devpost_listing (the result's next_action or suggested_fallback gives the query); do not stop and do not retry the URL. Its results (submission_period, prize_amount, cash_prizes, organizer ...) are evidence too: quote them exactly as they appear in the JSON, with source_url = the result's source_url. They contain no eligibility rules, so report eligibility, solo and students as "unknown" unless a fetched page says so. Say what could not be verified.
 

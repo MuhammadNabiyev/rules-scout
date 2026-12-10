@@ -1,0 +1,227 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-074105-oicwa",
+  "started_at": "2026-12-10T07:41:05.920Z",
+  "finished_at": "2026-12-10T07:41:09.245Z",
+  "version": "v1",
+  "agent_name": "Rules Scout v1",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://codegeist2026.devpost.com/",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-074105-oicwa",
+  "trace_id": "f4e633e5a4ed4c1494cb0b28e5ab8a9e",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/f4e633e5a4ed4c1494cb0b28e5ab8a9e/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 3325,
+  "totals": {
+    "steps": 3,
+    "tool_calls": 3,
+    "tool_errors": 1,
+    "tokens_in": 8484,
+    "tokens_out": 246,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.0031601999999999997,
+    "page_bytes_raw": 6583,
+    "tool_output_chars": 6987,
+    "model_retries": 0,
+    "retry_wait_ms": 0,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 8283
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 878,
+      "tokens_in": 1552,
+      "tokens_out": 22,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0005205999999999999,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "devpost_listing"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 283,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 837,
+      "tokens_in": 2022,
+      "tokens_out": 29,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0006791,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 2172,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 1082,
+      "tokens_in": 4910,
+      "tokens_out": 195,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0019605,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 8283,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "devpost_listing",
+      "args": {
+        "query": "codegeist2026"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 368,
+      "output_chars": 1376,
+      "raw_bytes": 1180,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 2,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://codegeist2026.devpost.com/"
+      },
+      "ok": false,
+      "error_type": "http_403",
+      "http_status": 403,
+      "latency_ms": 146,
+      "output_chars": 5590,
+      "raw_bytes": 5403,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 3,
+      "name": "finish",
+      "args": {
+        "red_flags": [],
+        "cash_prize": {
+          "amounts_text": "$120,000",
+          "total_usd": 120000,
+          "kind": "cash"
+        },
+        "eligible_country": {
+          "value": "unknown"
+        },
+        "students_only": {
+          "value": "no"
+        },
+        "solo_allowed": {
+          "value": "yes"
+        },
+        "summary": "Codegeist 2026 is an online Atlassian hackathon with a $120,000 cash prize pool, ending on December 22, 2026. Non-students and solo participants are allowed.",
+        "deadline": {
+          "time": "17:00",
+          "date": "2026-12-22",
+          "timezone": "UTC"
+        },
+        "what_to_submit": {
+          "items": [
+            "Working software application / integration",
+            "Demo video",
+            "Text description"
+          ]
+        }
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 1,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "unknown",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "solo_allowed": {
+      "value": "yes",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "students_only": {
+      "value": "no",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "cash_prize": {
+      "kind": "cash",
+      "total_usd": 120000,
+      "amounts_text": "$120,000",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "deadline": {
+      "date": "2026-12-22",
+      "time": "17:00",
+      "timezone": "UTC",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "what_to_submit": {
+      "items": [
+        "Working software application / integration",
+        "Demo video",
+        "Text description"
+      ],
+      "status": "unchecked",
+      "evidence": null
+    },
+    "red_flags": [],
+    "summary": "Codegeist 2026 is an online Atlassian hackathon with a $120,000 cash prize pool, ending on December 22, 2026. Non-students and solo participants are allowed.",
+    "validation": {
+      "mode": "none",
+      "forced_unverified": [],
+      "audit": {
+        "claims_with_quote": 0,
+        "quotes_found": 0
+      }
+    }
+  },
+  "fault_injection": [],
+  "quota": null
+}

@@ -1,0 +1,266 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-073559-aoa06",
+  "started_at": "2026-12-10T07:35:59.295Z",
+  "finished_at": "2026-12-10T07:36:02.844Z",
+  "version": "v3",
+  "agent_name": "Rules Scout v3",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://cloud9.devpost.com/",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-073559-aoa06",
+  "trace_id": "fa6c6168b4db44519f606501ad8ae19d",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/fa6c6168b4db44519f606501ad8ae19d/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 3548,
+  "totals": {
+    "steps": 3,
+    "tool_calls": 3,
+    "tool_errors": 1,
+    "tokens_in": 9150,
+    "tokens_out": 663,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.0044025,
+    "page_bytes_raw": 14899,
+    "tool_output_chars": 2668,
+    "model_retries": 0,
+    "retry_wait_ms": 0,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 4285
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 798,
+      "tokens_in": 2564,
+      "tokens_out": 39,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0008667,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_pages"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 342,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 614,
+      "tokens_in": 2981,
+      "tokens_out": 18,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0009392999999999999,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "devpost_listing"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 2156,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 1801,
+      "tokens_in": 3605,
+      "tokens_out": 606,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0025965,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 4285,
+      "digested_turns": 1,
+      "failure": null,
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "fetch_pages",
+      "args": {
+        "urls": [
+          "https://cloud9.devpost.com/",
+          "https://cloud9.devpost.com/rules"
+        ]
+      },
+      "ok": false,
+      "error_type": "blocked",
+      "http_status": 403,
+      "latency_ms": 73,
+      "output_chars": 1024,
+      "raw_bytes": 10771,
+      "fault_injected": false,
+      "batch_size": 2,
+      "batch_failed": 2
+    },
+    {
+      "step": 2,
+      "name": "devpost_listing",
+      "args": {
+        "query": "cloud9"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 260,
+      "output_chars": 1623,
+      "raw_bytes": 4128,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 3,
+      "name": "finish",
+      "args": {
+        "red_flags": [
+          {
+            "flag": "Event pages blocked (403 Forbidden); eligibility and specific rules could not be verified.",
+            "evidence_quote": "The event pages returned HTTP 403 Forbidden, so rules, terms, and eligibility could not be verified directly.",
+            "source_url": "https://cloud9.devpost.com/"
+          }
+        ],
+        "students_only": {
+          "evidence_quote": "The Devpost event pages were blocked with HTTP 403, and the Devpost listing API does not provide student restriction rules.",
+          "value": "unknown",
+          "source_url": "https://devpost.com/api/hackathons?search=cloud9"
+        },
+        "eligible_country": {
+          "evidence_quote": "The Devpost event pages were blocked with HTTP 403, and the Devpost listing API does not provide eligibility rules.",
+          "value": "unknown",
+          "source_url": "https://devpost.com/api/hackathons?search=cloud9"
+        },
+        "deadline": {
+          "date": "2027-01-12",
+          "source_url": "https://devpost.com/api/hackathons?source_url=https://devpost.com/api/hackathons?search=cloud9",
+          "evidence_quote": "submission_period: \"Nov 17, 2026 - Jan 12, 2027\""
+        },
+        "cash_prize": {
+          "total_usd": 25000,
+          "kind": "cash",
+          "evidence_quote": "prize_amount: \"$25,000\"",
+          "amounts_text": "$25,000",
+          "source_url": "https://devpost.com/api/hackathons?search=cloud9"
+        },
+        "solo_allowed": {
+          "value": "unknown",
+          "source_url": "https://devpost.com/api/hackathons?search=cloud9",
+          "evidence_quote": "The Devpost event pages were blocked with HTTP 403, and the Devpost listing API does not provide team/solo rules."
+        },
+        "what_to_submit": {
+          "evidence_quote": "The Devpost event pages were blocked with HTTP 403, so specific submission deliverables could not be retrieved from the event page.",
+          "source_url": "https://cloud9.devpost.com/",
+          "items": [
+            "Not specified (event pages blocked with HTTP 403)"
+          ]
+        },
+        "summary": "The Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 offers $25,000 in cash prizes with a submission deadline of January 12, 2027. Eligibility, team/solo rules, and student restrictions could not be verified because the Devpost event pages returned HTTP 403 Forbidden errors."
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 0,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "solo_allowed": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "students_only": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "cash_prize": {
+      "kind": "unknown",
+      "total_usd": null,
+      "amounts_text": null,
+      "status": "unverified",
+      "evidence": null,
+      "reason": "quote_not_found",
+      "claimed": {
+        "kind": "cash",
+        "total_usd": 25000
+      }
+    },
+    "deadline": {
+      "date": null,
+      "time": null,
+      "timezone": null,
+      "status": "unverified",
+      "evidence": null,
+      "reason": "quote_not_found",
+      "claimed": {
+        "date": "2027-01-12",
+        "time": null,
+        "timezone": null
+      }
+    },
+    "what_to_submit": {
+      "items": [],
+      "status": "unverified",
+      "evidence": null,
+      "reason": "quote_not_found",
+      "claimed": [
+        "Not specified (event pages blocked with HTTP 403)"
+      ]
+    },
+    "red_flags": [
+      {
+        "flag": "Event pages blocked (403 Forbidden); eligibility and specific rules could not be verified.",
+        "status": "unverified",
+        "evidence": null,
+        "reason": "quote_not_found"
+      }
+    ],
+    "summary": "The Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 offers $25,000 in cash prizes with a submission deadline of January 12, 2027. Eligibility, team/solo rules, and student restrictions could not be verified because the Devpost event pages returned HTTP 403 Forbidden errors.",
+    "validation": {
+      "mode": "enforced",
+      "forced_unverified": [
+        "cash_prize",
+        "deadline",
+        "what_to_submit",
+        "red_flags[0]"
+      ]
+    }
+  },
+  "fault_injection": [],
+  "quota": null
+}

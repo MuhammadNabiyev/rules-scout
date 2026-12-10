@@ -40,9 +40,13 @@ export interface ReducedPage {
   text: string;
   /** links whose text or href look like rules/eligibility/prizes/FAQ pages */
   relevantLinks: Array<{ text: string; url: string }>;
+  /** every http(s) link on the page, absolute, in document order, deduplicated (v3 uses it to know which URLs were really seen on a page) */
+  anchors: Array<{ text: string; url: string }>;
 }
 
-const LINK_HINT = /(rules?|eligib|terms|prizes?|faq|details|official|requirements?|guidelines?|submission)/i;
+const MAX_ANCHORS = 500;
+
+export const LINK_HINT = /(rules?|eligib|terms|prizes?|faq|details|official|requirements?|guidelines?|submission)/i;
 
 export function reduceHtml(html: string, baseUrl?: string): ReducedPage {
   const titleMatch = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html);
@@ -68,20 +72,27 @@ export function reduceHtml(html: string, baseUrl?: string): ReducedPage {
   }
 
   const relevantLinks: Array<{ text: string; url: string }> = [];
+  const anchors: Array<{ text: string; url: string }> = [];
   const seen = new Set<string>();
+  const seenAnchor = new Set<string>();
   const linkRe = /<a\b[^>]*?href\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/a>/gi;
   let lm: RegExpExecArray | null;
-  while ((lm = linkRe.exec(html)) && relevantLinks.length < 12) {
+  while ((lm = linkRe.exec(html)) && anchors.length < MAX_ANCHORS) {
     const href = decodeEntities(lm[1] ?? lm[2] ?? '').trim();
     const text = squash(lm[3] ?? '');
     if (!href || href.startsWith('#') || /^(javascript|mailto|tel):/i.test(href)) continue;
-    if (!LINK_HINT.test(text) && !LINK_HINT.test(href)) continue;
     let abs = href;
     try {
       abs = baseUrl ? new URL(href, baseUrl).toString() : href;
     } catch {
       continue;
     }
+    if (/^https?:/i.test(abs) && !seenAnchor.has(abs)) {
+      seenAnchor.add(abs);
+      anchors.push({ text: text.slice(0, 80), url: abs });
+    }
+    if (relevantLinks.length >= 12) continue;
+    if (!LINK_HINT.test(text) && !LINK_HINT.test(href)) continue;
     if (seen.has(abs)) continue;
     seen.add(abs);
     relevantLinks.push({ text: text.slice(0, 80), url: abs });
@@ -106,5 +117,5 @@ export function reduceHtml(html: string, baseUrl?: string): ReducedPage {
   const dedup: string[] = [];
   for (const l of lines) if (dedup[dedup.length - 1] !== l) dedup.push(l);
 
-  return { title, description, outline, text: dedup.join('\n'), relevantLinks };
+  return { title, description, outline, text: dedup.join('\n'), relevantLinks, anchors };
 }

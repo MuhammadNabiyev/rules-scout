@@ -34,6 +34,8 @@ export interface ToolContext {
   pages: PageStore;
   policy: FetchPolicy;
   http: HttpGet;
+  /** the URL the user gave. v3 fetch_pages only fetches this URL and URLs seen on pages already fetched; unset = no such check (unit tests) */
+  startUrl?: string;
   /** host suffixes for the fault injector (empty = off) */
   injectBlock: string[];
   state: AgentState;

@@ -1,0 +1,267 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-073933-5vuu2",
+  "started_at": "2026-12-10T07:39:33.763Z",
+  "finished_at": "2026-12-10T07:39:38.903Z",
+  "version": "v1",
+  "agent_name": "Rules Scout v1",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://dev.to/challenges/presage-2026-12-09",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-073933-5vuu2",
+  "trace_id": "3e826fc070644de98da6d782ca3c1325",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/3e826fc070644de98da6d782ca3c1325/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 5139,
+  "totals": {
+    "steps": 3,
+    "tool_calls": 3,
+    "tool_errors": 0,
+    "tokens_in": 96140,
+    "tokens_out": 794,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.030827,
+    "page_bytes_raw": 155029,
+    "tool_output_chars": 161154,
+    "model_retries": 0,
+    "retry_wait_ms": 0,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 162486
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 752,
+      "tokens_in": 1559,
+      "tokens_out": 36,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0005577000000000001,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 293,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 1372,
+      "tokens_in": 38065,
+      "tokens_out": 29,
+      "thinking_tokens": 0,
+      "cost_usd": 0.011492,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 104402,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 2562,
+      "tokens_in": 56516,
+      "tokens_out": 729,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0187773,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 162486,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://dev.to/challenges/presage-2026-12-09"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 300,
+      "output_chars": 103577,
+      "raw_bytes": 99451,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 2,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://dev.to/page/official-hackathon-rules"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 137,
+      "output_chars": 57556,
+      "raw_bytes": 55578,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 3,
+      "name": "finish",
+      "args": {
+        "solo_allowed": {
+          "source_url": "https://dev.to/challenges/presage-2026-12-09",
+          "value": "yes",
+          "evidence_quote": "No, this challenge does not allow team submissions. Each submission must be your own individual work."
+        },
+        "students_only": {
+          "value": "no",
+          "source_url": "https://dev.to/challenges/presage-2026-12-09",
+          "evidence_quote": "How old do I have to be to participate? Participants need to be 18+ in order to participate."
+        },
+        "summary": "The Presage SmartSpectra SDK Challenge: Round Two on DEV Community offers $3,000 in cash prizes across 10 winners. It requires individual (solo) submissions (team submissions are not allowed) and is open to adults 18+ (not restricted to students). Azerbaijan is an eligible country.",
+        "red_flags": [],
+        "deadline": {
+          "time": "23:59",
+          "source_url": "https://dev.to/challenges/presage-2026-12-09",
+          "date": "2026-12-27",
+          "timezone": "PT",
+          "evidence_quote": "December 27, 2026 11:59 PM PT"
+        },
+        "cash_prize": {
+          "source_url": "https://dev.to/challenges/presage-2026-12-09",
+          "total_usd": 3000,
+          "amounts_text": "Four winners: $300 USD each; Three winners: $300 USD each; Three winners: $300 USD each",
+          "evidence_quote": "Four winners: $300 USD each ... Best Game or Interactive Experience: Three winners: $300 USD each ... Best Accessibility or Wellbeing Use: Three winners: $300 USD each",
+          "kind": "cash"
+        },
+        "what_to_submit": {
+          "source_url": "https://dev.to/challenges/presage-2026-12-09",
+          "evidence_quote": "Every submission must: Integrate the SmartSpectra SDK into a functional app and use at least one live Presage signal, such as pulse, breathing rate, HRV, or expressions; Include a DEV post, public code repository, setup instructions, and demo video (public hosting is optional); Explain camera consent and data handling, and disclose any storage, sharing, retention, deletion, SDK telemetry, or optional AI service use",
+          "items": [
+            "DEV post using submission template and tag #presagechallenge",
+            "Functional app integrating the SmartSpectra SDK using at least one live Presage signal",
+            "Public code repository with setup instructions",
+            "Demo video",
+            "Explanation of camera consent and data handling"
+          ]
+        },
+        "eligible_country": {
+          "evidence_quote": "The Contest is a skill-based contest open to individuals who are not residents of the following jurisdictions: Afghanistan, Belarus, Central African Republic, Cuba, Equatorial Guinea, Iran, Iraq, Kosovo, Libya, Myanmar (Burma), North Korea, Russia, South Sudan, Sudan, Syria, Tanzania, Venezuela, Yemen and are at least age eighteen (18) or older...",
+          "source_url": "https://dev.to/page/official-hackathon-rules",
+          "value": "yes"
+        }
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 0,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "yes",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "The Contest is a skill-based contest open to individuals who are not residents of the following jurisdictions: Afghanistan, Belarus, Central African Republic, Cuba, Equatorial Guinea, Iran, Iraq, Kosovo, Libya, Myanmar (Burma), North Korea, Russia, South Sudan, Sudan, Syria, Tanzania, Venezuela, Yemen and are at least age eighteen (18) or older...",
+        "source_url": "https://dev.to/page/official-hackathon-rules"
+      },
+      "quote_found": true
+    },
+    "solo_allowed": {
+      "value": "yes",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "No, this challenge does not allow team submissions. Each submission must be your own individual work.",
+        "source_url": "https://dev.to/challenges/presage-2026-12-09"
+      },
+      "quote_found": true
+    },
+    "students_only": {
+      "value": "no",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "How old do I have to be to participate? Participants need to be 18+ in order to participate.",
+        "source_url": "https://dev.to/challenges/presage-2026-12-09"
+      },
+      "quote_found": true
+    },
+    "cash_prize": {
+      "kind": "cash",
+      "total_usd": 3000,
+      "amounts_text": "Four winners: $300 USD each; Three winners: $300 USD each; Three winners: $300 USD each",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "Four winners: $300 USD each ... Best Game or Interactive Experience: Three winners: $300 USD each ... Best Accessibility or Wellbeing Use: Three winners: $300 USD each",
+        "source_url": "https://dev.to/challenges/presage-2026-12-09"
+      },
+      "quote_found": false
+    },
+    "deadline": {
+      "date": "2026-12-27",
+      "time": "23:59",
+      "timezone": "PT",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "December 27, 2026 11:59 PM PT",
+        "source_url": "https://dev.to/challenges/presage-2026-12-09"
+      },
+      "quote_found": true
+    },
+    "what_to_submit": {
+      "items": [
+        "DEV post using submission template and tag #presagechallenge",
+        "Functional app integrating the SmartSpectra SDK using at least one live Presage signal",
+        "Public code repository with setup instructions",
+        "Demo video",
+        "Explanation of camera consent and data handling"
+      ],
+      "status": "unchecked",
+      "evidence": {
+        "quote": "Every submission must: Integrate the SmartSpectra SDK into a functional app and use at least one live Presage signal, such as pulse, breathing rate, HRV, or expressions; Include a DEV post, public code repository, setup instructions, and demo video (public hosting is optional); Explain camera consent and data handling, and disclose any storage, sharing, retention, deletion, SDK telemetry, or optional AI service use",
+        "source_url": "https://dev.to/challenges/presage-2026-12-09"
+      },
+      "quote_found": false
+    },
+    "red_flags": [],
+    "summary": "The Presage SmartSpectra SDK Challenge: Round Two on DEV Community offers $3,000 in cash prizes across 10 winners. It requires individual (solo) submissions (team submissions are not allowed) and is open to adults 18+ (not restricted to students). Azerbaijan is an eligible country.",
+    "validation": {
+      "mode": "none",
+      "forced_unverified": [],
+      "audit": {
+        "claims_with_quote": 6,
+        "quotes_found": 4
+      }
+    }
+  },
+  "fault_injection": [],
+  "quota": null
+}

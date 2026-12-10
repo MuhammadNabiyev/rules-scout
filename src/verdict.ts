@@ -124,6 +124,24 @@ interface ClaimMeta {
   claimed?: unknown;
   /** audit only (mode "none"): does the quote really occur in a fetched page? Does not change `status`. */
   quote_found?: boolean;
+  /** v3 only: the quote was found only after ignoring formatting (bullets, markdown, quote marks, line breaks, " / " joins). Absent = exact match. */
+  match?: 'formatting_tolerant';
+}
+
+/** v3 only: a claim that was forced to unverified, with what the model quoted and the most similar text on the fetched pages (for diagnosis, never used to accept a claim) */
+export interface RejectedQuote {
+  path: string;
+  reason: string;
+  claimed_quote: string | null;
+  claimed_source_url: string | null;
+  best_match: BestMatch | null;
+}
+
+export interface BestMatch {
+  url: string;
+  snippet: string;
+  /** share of the quote's words that occur in the snippet, 0 to 1 */
+  overlap: number;
 }
 
 export interface TriClaim extends ClaimMeta {
@@ -144,6 +162,10 @@ export interface Verdict {
     forced_unverified: string[];
     /** mode "none" only: how many quotes were given and how many of them actually occur in a fetched page */
     audit?: { claims_with_quote: number; quotes_found: number };
+    /** v3 only */
+    matcher?: 'formatting_tolerant';
+    /** v3 only: one entry per forced claim, with the claimed quote and the best-matching page snippet */
+    rejected?: RejectedQuote[];
   };
 }
 
@@ -188,11 +210,119 @@ export interface EvidenceCheck {
   evidence?: Evidence;
   /** true when the model's source_url did not match the page the quote was actually found on */
   source_corrected?: boolean;
+  /** set when the exact check failed and the formatting-tolerant one passed */
+  match?: 'formatting_tolerant';
+}
+
+// ---------------------------------------------------------------------------------------------
+// v3 matcher: the same "does this text occur on a fetched page" test, but blind to formatting. It never compares meaning:
+// both sides go through the same normalisation and the quote still has to be a contiguous run of the page text.
+
+/**
+ * Formatting-only normalisation, applied to the quote and to the page text alike: case, whitespace and line breaks, curly vs straight
+ * quotes and dashes, quote marks of any kind, list/heading/blockquote markers at the start of a line, markdown emphasis and code ticks,
+ * table pipes, HTML tags, a " / " that joins two lines (digests), and the spaces around punctuation (`key: "v"` vs `key:"v"`).
+ */
+export function looseNormalize(s: string): string {
+  const lines = s
+    .normalize('NFKC')
+    .replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'")
+    .replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/<\/?[a-z][^>]*>/gi, '')
+    .replace(/\s+\/\s+/g, '\n')
+    .split(/\r?\n/);
+  return lines
+    .map((l) => l.replace(/^\s*(?:[-*+\u2022\u00B7\u25AA\u25CF\u25E6\u2023]|\d{1,3}[.)]|#{1,6}|>)\s+/, ''))
+    .join(' ')
+    .replace(/[*`"|]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([:;,.!?)\]}%])/g, '$1')
+    .replace(/([(\[{$:])\s+/g, '$1')
+    .trim()
+    .toLowerCase();
+}
+
+/** Fragments of a quote around "...", "…", "[...]" and "[…]", each loosely normalised; they must occur in this order. */
+function looseFragments(quote: string): string[] {
+  return quote
+    .split(/\[\s*(?:\.{3}|\u2026)\s*\]|\.{3,}|\u2026/)
+    .map((f) => looseNormalize(f).replace(/^[\s"'.,;:-]+|[\s"'.,;:-]+$/g, ''))
+    .filter((f) => f.length > 0);
+}
+
+function occursInOrder(text: string, frags: string[]): boolean {
+  let pos = 0;
+  for (const f of frags) {
+    const i = text.indexOf(f, pos);
+    if (i < 0) return false;
+    pos = i + f.length;
+  }
+  return true;
+}
+
+const WORD = /[\p{L}\p{N}$%]+/gu;
+
+/** The page window (one line or two consecutive lines) that shares the most words with the quote. Diagnostic only. */
+export function bestMatchingSnippet(quote: string, corpus: CorpusPage[], minOverlap = 0.25): BestMatch | null {
+  const words = new Set(looseNormalize(quote).match(WORD) ?? []);
+  if (words.size === 0) return null;
+  let best: { url: string; text: string; overlap: number } | null = null;
+  for (const p of corpus) {
+    const lines = p.text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      for (const w of [lines[i]!, i + 1 < lines.length ? `${lines[i]} ${lines[i + 1]}` : null]) {
+        if (!w) continue;
+        const have = new Set(looseNormalize(w).match(WORD) ?? []);
+        let hit = 0;
+        for (const x of words) if (have.has(x)) hit++;
+        const overlap = hit / words.size;
+        if (!best || overlap > best.overlap || (overlap === best.overlap && w.length < best.text.length)) best = { url: p.url, text: w, overlap };
+      }
+    }
+  }
+  if (!best || best.overlap < minOverlap) return null;
+  let snippet = best.text.replace(/\s+/g, ' ').trim();
+  if (snippet.length > 300) {
+    const first = [...words].map((x) => snippet.toLowerCase().indexOf(x)).filter((i) => i >= 0).sort((a, b) => a - b)[0] ?? 0;
+    const start = Math.max(0, first - 100);
+    snippet = `${start > 0 ? '...' : ''}${snippet.slice(start, start + 300)}...`;
+  }
+  return { url: best.url, snippet, overlap: Math.round(best.overlap * 100) / 100 };
 }
 
 export const MIN_QUOTE_CHARS = 8;
 
-export function checkEvidence(quote: string | null | undefined, sourceUrl: string | null | undefined, corpus: CorpusPage[]): EvidenceCheck {
+export function checkEvidence(
+  quote: string | null | undefined,
+  sourceUrl: string | null | undefined,
+  corpus: CorpusPage[],
+  opts: { tolerant?: boolean } = {},
+): EvidenceCheck {
+  if (!opts.tolerant) return checkEvidenceExact(quote, sourceUrl, corpus);
+  // v3: fragments (around "...") must occur in order; first as written, then ignoring formatting
+  const q = (quote ?? '').trim();
+  if (!q) return { ok: false, reason: 'no_evidence' };
+  const frags = quoteFragments(q);
+  if (frags.length === 0 || frags.some((f) => f.length < 4) || frags.join('').length < MIN_QUOTE_CHARS) return { ok: false, reason: 'quote_too_short' };
+  const wanted = sourceUrl ? normalizeUrl(sourceUrl) : null;
+  const pick = (norm: Array<{ url: string; text: string }>, ordered: string[]) => {
+    const found = (p: { text: string }) => occursInOrder(p.text, ordered);
+    const named = wanted ? norm.find((p) => normalizeUrl(p.url) === wanted && found(p)) : undefined;
+    const hit = named ?? norm.find(found);
+    return hit ? { hit, corrected: !named } : null;
+  };
+  const exact = pick(corpus.map((p) => ({ url: p.url, text: normalizeForMatch(p.text) })), frags);
+  if (exact) return { ok: true, evidence: { quote: q, source_url: exact.hit.url }, source_corrected: exact.corrected };
+  const lf = looseFragments(q);
+  if (lf.length === 0 || lf.some((f) => f.length < 4) || lf.join('').length < MIN_QUOTE_CHARS) return { ok: false, reason: 'quote_not_found' };
+  const loose = pick(corpus.map((p) => ({ url: p.url, text: looseNormalize(p.text) })), lf);
+  if (loose) return { ok: true, evidence: { quote: q, source_url: loose.hit.url }, source_corrected: loose.corrected, match: 'formatting_tolerant' };
+  return { ok: false, reason: 'quote_not_found' };
+}
+
+function checkEvidenceExact(quote: string | null | undefined, sourceUrl: string | null | undefined, corpus: CorpusPage[]): EvidenceCheck {
   const q = (quote ?? '').trim();
   if (!q) return { ok: false, reason: 'no_evidence' };
   const frags = quoteFragments(q);
@@ -212,12 +342,16 @@ export function checkEvidence(quote: string | null | undefined, sourceUrl: strin
 export interface NormalizeOptions {
   mode: 'enforced' | 'none';
   corpus: CorpusPage[];
+  /** v3: formatting-tolerant matching, and a `validation.rejected` log (claimed quote + best-matching snippet) for every forced claim */
+  tolerant?: boolean;
 }
 
 export function normalizeVerdict(raw: RawVerdict, opts: NormalizeOptions): Verdict {
   const forced: string[] = [];
   const audit = { claims_with_quote: 0, quotes_found: 0 };
   const enforce = opts.mode === 'enforced';
+  const tolerant = enforce && opts.tolerant === true;
+  const rejected: RejectedQuote[] = [];
 
   /** Returns the claim meta, and whether the claimed value may stay. */
   function judge(path: string, hasClaim: boolean, quote?: string | null, url?: string | null): { keep: boolean; meta: ClaimMeta } {
@@ -237,11 +371,18 @@ export function normalizeVerdict(raw: RawVerdict, opts: NormalizeOptions): Verdi
     if (!hasClaim) {
       return { keep: true, meta: { status: 'unverified', evidence: null, reason: 'reported_unknown' } };
     }
-    const check = checkEvidence(quote, url, opts.corpus);
+    const check = checkEvidence(quote, url, opts.corpus, { tolerant });
     if (check.ok && check.evidence) {
-      return { keep: true, meta: { status: 'verified', evidence: check.evidence, ...(check.source_corrected ? { reason: 'source_url_corrected' } : {}) } };
+      return {
+        keep: true,
+        meta: { status: 'verified', evidence: check.evidence, ...(check.source_corrected ? { reason: 'source_url_corrected' } : {}), ...(check.match ? { match: check.match } : {}) },
+      };
     }
     forced.push(path);
+    if (tolerant) {
+      const q = (quote ?? '').trim();
+      rejected.push({ path, reason: check.reason ?? 'no_evidence', claimed_quote: q || null, claimed_source_url: url?.trim() || null, best_match: q ? bestMatchingSnippet(q, opts.corpus) : null });
+    }
     return { keep: false, meta: { status: 'unverified', evidence: null, reason: check.reason ?? 'no_evidence' } };
   }
 
@@ -284,7 +425,7 @@ export function normalizeVerdict(raw: RawVerdict, opts: NormalizeOptions): Verdi
     what_to_submit,
     red_flags,
     summary: raw.summary ?? null,
-    validation: { mode: opts.mode, forced_unverified: forced, ...(enforce ? {} : { audit }) },
+    validation: { mode: opts.mode, forced_unverified: forced, ...(enforce ? {} : { audit }), ...(tolerant ? { matcher: 'formatting_tolerant' as const, rejected } : {}) },
   };
 }
 

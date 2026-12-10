@@ -1,0 +1,245 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-073712-ggsr5",
+  "started_at": "2026-12-10T07:37:12.104Z",
+  "finished_at": "2026-12-10T07:37:15.791Z",
+  "version": "v3",
+  "agent_name": "Rules Scout v3",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://codegeist2026.devpost.com/",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-073712-ggsr5",
+  "trace_id": "27bfd71d6f264a178409469e07bbad70",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/27bfd71d6f264a178409469e07bbad70/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 3687,
+  "totals": {
+    "steps": 3,
+    "tool_calls": 3,
+    "tool_errors": 1,
+    "tokens_in": 8856,
+    "tokens_out": 576,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.004096799999999999,
+    "page_bytes_raw": 11994,
+    "tool_output_chars": 1748,
+    "model_retries": 0,
+    "retry_wait_ms": 0,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 3395
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 1099,
+      "tokens_in": 2568,
+      "tokens_out": 47,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0008879,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_pages"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 349,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 637,
+      "tokens_in": 3013,
+      "tokens_out": 22,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0009588999999999999,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "devpost_listing"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 2214,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 1635,
+      "tokens_in": 3275,
+      "tokens_out": 507,
+      "thinking_tokens": 0,
+      "cost_usd": 0.00225,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 3395,
+      "digested_turns": 1,
+      "failure": null,
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "fetch_pages",
+      "args": {
+        "urls": [
+          "https://codegeist2026.devpost.com/",
+          "https://codegeist2026.devpost.com/rules"
+        ]
+      },
+      "ok": false,
+      "error_type": "blocked",
+      "http_status": 403,
+      "latency_ms": 58,
+      "output_chars": 1059,
+      "raw_bytes": 10814,
+      "fault_injected": false,
+      "batch_size": 2,
+      "batch_failed": 2
+    },
+    {
+      "step": 2,
+      "name": "devpost_listing",
+      "args": {
+        "query": "codegeist2026"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 255,
+      "output_chars": 668,
+      "raw_bytes": 1180,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 3,
+      "name": "finish",
+      "args": {
+        "solo_allowed": {
+          "evidence_quote": "The devpost event pages were blocked (HTTP 403), so solo entry rules could not be verified from page text.",
+          "source_url": "https://devpost.com/api/hackathons?search=codegeist2026",
+          "value": "unknown"
+        },
+        "summary": "Codegeist 2026 by Atlassian offers $120,000 in cash prizes and runs until December 22, 2026. Detailed eligibility rules could not be fetched due to Devpost blocking direct page access.",
+        "deadline": {
+          "source_url": "https://devpost.com/api/hackathons?search=codegeist2026",
+          "date": "2026-12-22",
+          "evidence_quote": "\"submission_period\": \"Oct 27 - Dec 22, 2026\""
+        },
+        "red_flags": [],
+        "eligible_country": {
+          "evidence_quote": "The devpost event pages were blocked (HTTP 403), so full eligibility rules could not be retrieved.",
+          "source_url": "https://devpost.com/api/hackathons?search=codegeist2026",
+          "value": "unknown"
+        },
+        "students_only": {
+          "value": "unknown",
+          "evidence_quote": "The devpost event pages were blocked (HTTP 403), so student restrictions could not be verified from page text.",
+          "source_url": "https://devpost.com/api/hackathons?search=codegeist2026"
+        },
+        "what_to_submit": {
+          "evidence_quote": "The devpost event pages were blocked (HTTP 403), so exact submission requirements could not be retrieved.",
+          "source_url": "https://devpost.com/api/hackathons?search=codegeist2026",
+          "items": [
+            "Project submission on Devpost"
+          ]
+        },
+        "cash_prize": {
+          "total_usd": 120000,
+          "source_url": "https://devpost.com/api/hackathons?search=codegeist2026",
+          "amounts_text": "$120,000",
+          "kind": "cash",
+          "evidence_quote": "\"prize_amount\": \"$120,000\""
+        }
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 0,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "solo_allowed": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "students_only": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "cash_prize": {
+      "kind": "cash",
+      "total_usd": 120000,
+      "amounts_text": "$120,000",
+      "status": "verified",
+      "evidence": {
+        "quote": "\"prize_amount\": \"$120,000\"",
+        "source_url": "https://devpost.com/api/hackathons?search=codegeist2026"
+      }
+    },
+    "deadline": {
+      "date": "2026-12-22",
+      "time": null,
+      "timezone": null,
+      "status": "verified",
+      "evidence": {
+        "quote": "\"submission_period\": \"Oct 27 - Dec 22, 2026\"",
+        "source_url": "https://devpost.com/api/hackathons?search=codegeist2026"
+      }
+    },
+    "what_to_submit": {
+      "items": [],
+      "status": "unverified",
+      "evidence": null,
+      "reason": "quote_not_found",
+      "claimed": [
+        "Project submission on Devpost"
+      ]
+    },
+    "red_flags": [],
+    "summary": "Codegeist 2026 by Atlassian offers $120,000 in cash prizes and runs until December 22, 2026. Detailed eligibility rules could not be fetched due to Devpost blocking direct page access.",
+    "validation": {
+      "mode": "enforced",
+      "forced_unverified": [
+        "what_to_submit"
+      ]
+    }
+  },
+  "fault_injection": [],
+  "quota": null
+}

@@ -37,7 +37,10 @@ function badge(status) {
   return el('span', { class: `badge ${status}`, text: status });
 }
 
-function evidenceBlock(claim) {
+// v3: for every claim forced to unverified, what the model quoted and the closest text on the fetched pages
+let rejectedByPath = new Map();
+
+function evidenceBlock(claim, path) {
   const out = [];
   if (claim.evidence) {
     out.push(el('blockquote', { class: 'quote', text: claim.evidence.quote }));
@@ -48,12 +51,18 @@ function evidenceBlock(claim) {
   if (claim.reason && claim.status === 'unverified') {
     const claimed = claim.claimed !== undefined ? ` (model claimed ${JSON.stringify(claim.claimed)})` : '';
     out.push(el('div', { class: 'reason', text: `reason: ${claim.reason}${claimed}` }));
+    const rej = path ? rejectedByPath.get(path) : null;
+    if (rej) {
+      out.push(el('div', { class: 'reason', text: rej.claimed_quote ? `model quoted: "${rej.claimed_quote}"` : 'model gave no quote' }));
+      out.push(el('div', { class: 'reason', text: rej.best_match ? `closest page text (${Math.round(rej.best_match.overlap * 100)}% of the words): "${rej.best_match.snippet}"` : 'nothing on the fetched pages resembles it' }));
+    }
   }
+  if (claim.match === 'formatting_tolerant') out.push(el('div', { class: 'reason', text: 'matched ignoring formatting only (bullets, quote marks, line breaks)' }));
   return out;
 }
 
-function claimRow(label, valueText, claim, extra = []) {
-  return el('div', { class: 'claim' }, el('dt', { text: label }), el('dd', {}, el('div', { class: 'claim-head' }, el('span', { class: 'value', text: valueText }), badge(claim.status)), extra, evidenceBlock(claim)));
+function claimRow(label, valueText, claim, extra = [], path = null) {
+  return el('div', { class: 'claim' }, el('dt', { text: label }), el('dd', {}, el('div', { class: 'claim-head' }, el('span', { class: 'value', text: valueText }), badge(claim.status)), extra, evidenceBlock(claim, path)));
 }
 
 function renderVerdict(run) {
@@ -64,17 +73,18 @@ function renderVerdict(run) {
     box.append(el('p', { class: 'status error', text: `No verdict (${run.outcome})${run.error ? `: ${run.error}` : ''}` }));
     return;
   }
+  rejectedByPath = new Map((v.validation.rejected || []).map((r) => [r.path, r]));
   const dl = el('dl', { class: 'claims' });
-  dl.append(claimRow(`Eligible (${run.profile.country})`, v.eligible_country.value, v.eligible_country));
-  dl.append(claimRow('Solo entry allowed', v.solo_allowed.value, v.solo_allowed));
-  dl.append(claimRow('Students only', v.students_only.value, v.students_only));
+  dl.append(claimRow(`Eligible (${run.profile.country})`, v.eligible_country.value, v.eligible_country, [], 'eligible_country'));
+  dl.append(claimRow('Solo entry allowed', v.solo_allowed.value, v.solo_allowed, [], 'solo_allowed'));
+  dl.append(claimRow('Students only', v.students_only.value, v.students_only, [], 'students_only'));
   const cp = v.cash_prize;
-  dl.append(claimRow('Cash prize', `${cp.kind}${cp.total_usd !== null ? `, total $${fmtInt(cp.total_usd)}` : ''}`, cp, cp.amounts_text ? [el('div', { text: cp.amounts_text })] : []));
+  dl.append(claimRow('Cash prize', `${cp.kind}${cp.total_usd !== null ? `, total $${fmtInt(cp.total_usd)}` : ''}`, cp, cp.amounts_text ? [el('div', { text: cp.amounts_text })] : [], 'cash_prize'));
   const d = v.deadline;
-  dl.append(claimRow('Deadline', [d.date, d.time, d.timezone].filter(Boolean).join(' ') || 'unknown', d));
+  dl.append(claimRow('Deadline', [d.date, d.time, d.timezone].filter(Boolean).join(' ') || 'unknown', d, [], 'deadline'));
   const w = v.what_to_submit;
-  dl.append(claimRow('What to submit', w.items.length ? '' : 'unknown', w, w.items.length ? [el('ul', { class: 'flags' }, w.items.map((i) => el('li', { text: i })))] : []));
-  const flags = el('div', { class: 'claim' }, el('dt', { text: 'Red flags' }), el('dd', {}, v.red_flags.length ? el('ul', { class: 'flags' }, v.red_flags.map((f) => el('li', {}, el('div', { class: 'claim-head' }, el('span', { text: f.flag }), badge(f.status)), evidenceBlock(f)))) : el('span', { text: 'none reported' })));
+  dl.append(claimRow('What to submit', w.items.length ? '' : 'unknown', w, w.items.length ? [el('ul', { class: 'flags' }, w.items.map((i) => el('li', { text: i })))] : [], 'what_to_submit'));
+  const flags = el('div', { class: 'claim' }, el('dt', { text: 'Red flags' }), el('dd', {}, v.red_flags.length ? el('ul', { class: 'flags' }, v.red_flags.map((f, i) => el('li', {}, el('div', { class: 'claim-head' }, el('span', { text: f.flag }), badge(f.status)), evidenceBlock(f, `red_flags[${i}]`)))) : el('span', { text: 'none reported' })));
   dl.append(flags);
   box.append(dl);
   if (v.summary) box.append(el('p', { text: v.summary }));

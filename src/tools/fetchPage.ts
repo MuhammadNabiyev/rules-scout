@@ -156,7 +156,7 @@ export async function fetchPageV2(args: Record<string, unknown>, ctx: ToolContex
     ctx.policy.recordFailure(url, false);
     return typedError('empty_page', 'The page has almost no readable text (likely rendered by JavaScript).', url, { httpStatus: res.status, rawBytes: res.rawBytes });
   }
-  const page = ctx.pages.add({ url, finalUrl: res.finalUrl, title: reduced.title, text: reduced.text, rawBytes: res.rawBytes, outline: reduced.outline, kind: 'html' });
+  const page = ctx.pages.add({ url, finalUrl: res.finalUrl, title: reduced.title, text: reduced.text, rawBytes: res.rawBytes, outline: reduced.outline, kind: 'html', anchors: reduced.anchors });
   return {
     ok: true,
     httpStatus: res.status,

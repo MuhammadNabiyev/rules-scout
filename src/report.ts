@@ -71,6 +71,11 @@ export function renderVerdict(v: Verdict, country = 'your country'): string {
   if (v.summary) L.push('', `  Summary: ${v.summary}`);
   if (v.validation.mode === 'enforced') {
     L.push(`  Evidence check: ${v.validation.forced_unverified.length} claim(s) forced to unverified${v.validation.forced_unverified.length ? ` (${v.validation.forced_unverified.join(', ')})` : ''}`);
+    for (const r of v.validation.rejected ?? []) {
+      const cut = (s: string) => (s.length > 140 ? `${s.slice(0, 137)}...` : s);
+      L.push(`    rejected ${r.path}: ${r.claimed_quote ? `quoted "${cut(r.claimed_quote)}"` : 'no quote given'}`);
+      L.push(r.best_match ? `      closest page text (${Math.round(r.best_match.overlap * 100)}% of the words, ${sourceLabel(r.best_match.url)}): "${cut(r.best_match.snippet)}"` : '      nothing on the fetched pages resembles it');
+    }
   } else {
     L.push('  Evidence check: NOT enforced in this version');
   }
