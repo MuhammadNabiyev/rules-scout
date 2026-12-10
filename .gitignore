@@ -12,3 +12,4 @@ runs/raw/
 .mcp.json
 AGENTS.md
 .playwright-mcp/
+.impeccable/

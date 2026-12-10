@@ -1,0 +1,86 @@
+[
+  {
+    "id": "title",
+    "scene": "Title card",
+    "caption": "Rules Scout: what Sentry’s agent traces taught me",
+    "say": "Rules Scout. What Sentry's agent traces taught me."
+  },
+  {
+    "id": "what",
+    "scene": "The web UI: three agent versions",
+    "caption": "Rules Scout reads a rules page. Every answer carries a verbatim quote, or says “unverified”.",
+    "say": "Rules Scout reads a hackathon page and says whether you can enter, quoting the page for every answer. Three versions, each fixed by what the last trace showed."
+  },
+  {
+    "id": "instrument",
+    "scene": "Instrumentation: automatic and manual spans",
+    "caption": "One preload file, automatic Gemini spans, plus manual spans for run, tool and retry.",
+    "say": "One preload file traces every Gemini call with its tokens. I added spans for the run, each tool, and each retry wait."
+  },
+  {
+    "id": "v1ui",
+    "scene": "v1 saved run opened in the UI",
+    "caption": "v1, the naive agent: a confident answer, and all six fields marked UNCHECKED.",
+    "say": "Version one pours raw HTML into the context. It answers confidently, but nothing is checked against the page."
+  },
+  {
+    "id": "v1trace",
+    "scene": "Sentry trace of v1",
+    "caption": "v1 in Sentry: input tokens per call 1,559, 36,507, 53,441, 71,929. Total 163,436 in 17.8 s.",
+    "say": "Sentry shows the price. Each call re-sends the page: input tokens climb from fifteen hundred to seventy-two thousand."
+  },
+  {
+    "id": "v2trace",
+    "scene": "Sentry trace of v2",
+    "caption": "v2 in Sentry: 52% fewer tokens, but ten model calls in a row. 83.5 s, one call took 59 s.",
+    "say": "Version two sends digests, 52 percent fewer tokens. But the trace is a staircase: ten calls, 83.5 seconds, and my retry loop hid why."
+  },
+  {
+    "id": "retries",
+    "scene": "Sentry trace: retry spans after a 429",
+    "caption": "Free tier quota: 429 RESOURCE_EXHAUSTED, three retry spans of 37 s, 45 s and 45 s.",
+    "say": "Then the free tier ran out. Retry spans after a four twenty-nine: 37 seconds, 45, 45, all wasted. Now a quota error stops the run."
+  },
+  {
+    "id": "v3trace",
+    "scene": "Sentry trace of v3",
+    "caption": "v3 in Sentry: parallel fetch, digests, a call budget. 26,321 tokens (84% fewer), 5 calls, 22.6 s.",
+    "say": "Version three fetches in parallel, folds old results into digests, and shows the model its call budget. 84 percent fewer tokens, five calls, 22.6 seconds."
+  },
+  {
+    "id": "v3ui",
+    "scene": "v3 saved run opened in the UI",
+    "caption": "v3: six of six fields VERIFIED, each with its quote.",
+    "say": "All six fields verified, each with its quote."
+  },
+  {
+    "id": "blocked1",
+    "scene": "v1 on a Devpost page that answered 403",
+    "caption": "Devpost answered 403. v1 still gave a verdict: five quotes, none found on a page it fetched.",
+    "say": "Then Devpost really returned four oh three. Version one still answered, with five quotes, none found in a page it fetched."
+  },
+  {
+    "id": "blocked2",
+    "scene": "v3 on a blocked Devpost page",
+    "caption": "v3, same kind of block: every field unverified, and its own guesses overruled.",
+    "say": "Blocked the same way, version three says unverified, overruling even the model's own guess of a fifteen thousand dollar prize."
+  },
+  {
+    "id": "compare",
+    "scene": "The v1 / v2 / v3 comparison table",
+    "caption": "Median over saved runs: v3 24,080 tokens against 56,629. Not the fastest: 8.83 s against 4.57 s.",
+    "say": "Across all saved runs, version three needs less than half the tokens and verifies four and a half fields against none. But it is not faster: 8.8 seconds against 4.6."
+  },
+  {
+    "id": "agents",
+    "scene": "Sentry Agents dashboard",
+    "caption": "Sentry’s Agents view: runs, tool calls, estimated cost, and every run as a conversation.",
+    "say": "Sentry's Agents view holds it all: runs, tool calls, cost, and every run as a conversation."
+  },
+  {
+    "id": "close",
+    "scene": "Closing card",
+    "caption": "Traced with Sentry Agent Tracing. github.com/MuhammadNabiyev/rules-scout",
+    "say": "Traced with Sentry Agent Tracing. The code is on GitHub."
+  }
+]
