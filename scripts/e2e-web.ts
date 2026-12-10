@@ -45,7 +45,7 @@ web.stdout.on('data', (d) => process.stdout.write(`[web] ${d}`));
 web.stderr.on('data', (d) => process.stdout.write(`[web:err] ${d}`));
 await new Promise((r) => setTimeout(r, 2500));
 
-const base = 'http://127.0.0.1:4317';
+const base = `http://127.0.0.1:${process.env.SCOUT_PORT || 4317}`;
 console.log('config', await (await fetch(`${base}/api/config`)).json());
 const bad = await fetch(`${base}/api/scout`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: 'ftp://x', version: 'v2' }) });
 console.log('bad request ->', bad.status, await bad.json());

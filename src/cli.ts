@@ -3,7 +3,7 @@ import { parseArgs } from 'node:util';
 import * as Sentry from '@sentry/node';
 import { createGeminiClient } from './agent/llm.ts';
 import { runScout } from './agent/run.ts';
-import { DEFAULT_PROFILE, getModelName, isVersion, MissingEnvError, requireEnv, type EntrantProfile } from './config.ts';
+import { DEFAULT_PROFILE, resolveModel, isVersion, MissingEnvError, requireEnv, type EntrantProfile } from './config.ts';
 import { parseInjectBlock } from './http.ts';
 import { renderReport } from './report.ts';
 import { persistRun } from './runs.ts';
@@ -87,7 +87,7 @@ async function main(): Promise<number> {
     const summary = await runScout({
       url,
       version: values.version,
-      model: values.model ?? getModelName(),
+      model: resolveModel(values.model),
       llm,
       profile,
       injectBlock,

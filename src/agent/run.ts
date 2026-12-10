@@ -19,7 +19,7 @@ import { normalizeVerdict, type Verdict } from '../verdict.ts';
 import type { LlmClient, LlmResult } from './llm.ts';
 import { buildView, contextChars, genericDigest, type Turn } from './history.ts';
 import { systemPrompt, userPrompt } from './prompts.ts';
-import { callWithRetry, ModelCallError, RETRY_LEGACY, RETRY_V3, type RetryPolicy, type RetryRecord } from './retry.ts';
+import { callWithRetry, ModelCallError, RETRY_LEGACY, RETRY_V3, type QuotaDetails, type RetryPolicy, type RetryRecord } from './retry.ts';
 
 export { MAX_MODEL_RETRIES } from './retry.ts';
 
@@ -50,7 +50,8 @@ export const VERSION_CONFIG: Record<Version, VersionConfig> = {
 
 const SPAN_TEXT_LIMIT = 2000;
 
-export type Outcome = 'verdict' | 'max_steps' | 'model_error' | 'no_verdict' | 'invalid_verdict';
+/** quota_exhausted: the model API said "out of quota, come back later" (429 with a delay we would not wait for); retrying cannot help */
+export type Outcome = 'verdict' | 'max_steps' | 'model_error' | 'quota_exhausted' | 'no_verdict' | 'invalid_verdict';
 
 export interface StepSummary {
   n: number;
@@ -71,7 +72,7 @@ export interface StepSummary {
   /** how many older tool turns were sent as digests instead of in full (v3 pruning) */
   digested_turns: number;
   /** set when the call failed for good: why, and with which status/code */
-  failure: { reason: string; status: number | null; code: string | null } | null;
+  failure: { reason: string; status: number | null; code: string | null; quota_metric?: string | null; quota_id?: string | null; server_delay_ms?: number | null } | null;
   forced_finish: boolean;
 }
 
@@ -136,6 +137,8 @@ export interface RunSummary {
   tool_calls: ToolCallSummary[];
   verdict: Verdict | null;
   fault_injection: string[];
+  /** set when outcome is quota_exhausted: which quota, what the server asked for, what we were willing to wait */
+  quota: (QuotaDetails & { step: number; code: string | null }) | null;
 }
 
 export interface RunInput {
@@ -290,9 +293,10 @@ export async function runScout(input: RunInput): Promise<RunSummary> {
   // History as full/digest pairs; what is sent each step is a view of it (see history.ts). v1/v2 always send everything.
   const turns: Turn[] = [{ full: { role: 'user', parts: [{ text: prompt }] } }];
   // mutable run state, written from inside the span callback
-  const rs: { outcome: Outcome; error: string | null; traceId: string | null; verdict: Verdict | null; totals: RunTotals } = {
+  const rs: { outcome: Outcome; error: string | null; traceId: string | null; verdict: Verdict | null; totals: RunTotals; quota: RunSummary['quota'] } = {
     outcome: 'no_verdict',
     error: null,
+    quota: null,
     traceId: null,
     verdict: null,
     totals: computeTotals([], []),
@@ -360,8 +364,9 @@ export async function runScout(input: RunInput): Promise<RunSummary> {
             } catch (e) {
               const failed = e instanceof ModelCallError ? e : null;
               const failedRetries = failed?.retries ?? [];
-              rs.outcome = 'model_error';
+              rs.outcome = failed?.reason === 'quota_exhausted' ? 'quota_exhausted' : 'model_error';
               rs.error = (e as Error).message;
+              if (failed?.quota) rs.quota = { ...failed.quota, step, code: failed.lastCode };
               Sentry.captureException(e, { tags: { 'scout.model_failure': failed?.reason ?? 'unexpected' } });
               steps.push({
                 n: step,
@@ -377,7 +382,12 @@ export async function runScout(input: RunInput): Promise<RunSummary> {
                 retry_wait_ms: sumWaited(failedRetries),
                 context_chars: ctxChars,
                 digested_turns: view.digestedTurns,
-                failure: { reason: failed?.reason ?? 'unexpected', status: failed?.lastStatus ?? null, code: failed?.lastCode ?? null },
+                failure: {
+                  reason: failed?.reason ?? 'unexpected',
+                  status: failed?.lastStatus ?? null,
+                  code: failed?.lastCode ?? null,
+                  ...(failed?.quota ? { quota_metric: failed.quota.metric, quota_id: failed.quota.id, server_delay_ms: failed.quota.server_delay_ms } : {}),
+                },
                 forced_finish: forceFinish,
               });
               return;
@@ -487,6 +497,13 @@ export async function runScout(input: RunInput): Promise<RunSummary> {
             'scout.max_calls_per_turn': totals.max_calls_per_turn,
             'scout.context_chars_max': totals.context_chars_max,
             ...(totals.cost_usd_estimate !== null ? { 'scout.cost_usd_estimate': Number(totals.cost_usd_estimate.toFixed(6)) } : {}),
+            ...(rs.quota
+              ? {
+                  'scout.quota_exhausted': true,
+                  ...(rs.quota.server_delay_ms !== null ? { 'scout.quota_server_delay_ms': rs.quota.server_delay_ms } : {}),
+                  ...(rs.quota.metric ? { 'scout.quota_metric': rs.quota.metric } : {}),
+                }
+              : {}),
             ...(verdict ? { 'scout.forced_unverified': verdict.validation.forced_unverified.length } : {}),
             'gen_ai.output.messages': safeJson([{ role: 'assistant', parts: [{ type: 'text', content: truncate(safeJson(verdict ?? { outcome: rs.outcome, error: rs.error }), 4000) }] }]),
           });
@@ -518,6 +535,7 @@ export async function runScout(input: RunInput): Promise<RunSummary> {
     tool_calls: toolCalls,
     verdict: rs.verdict,
     fault_injection: input.injectBlock ?? [],
+    quota: rs.quota,
   };
 }
 

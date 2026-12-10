@@ -23,7 +23,12 @@ Live runs so far (gemini-3.5-flash, real Sentry, 2026-12-10, one run each, so n=
   v2: 10 model calls, 77,975 in (-52% vs v1) / 3,444 out, est. $0.148, 83.5 s (4.7x slower than v1). Six extract_sections calls one after another, forced finish at the step cap (step 10).
       Steps 7 and 8 each had model_retries=2; step 8 took 59,197 ms. The old retry loop threw the error away, so the CAUSE IS UNKNOWN for that run
       (a 429 with a server retryDelay honoured up to 45 s is the likely candidate, unconfirmed). v3 records status/code/quota/delay per retry; take the cause from a v3 or v2 re-run, not from this guess.
-  v3: NOT RUN LIVE YET. Every v3 number below is TODO.
+  v3: 5 model calls, 26,321 in (-84% vs v1, -66% vs v2) / 3,988 out, est. $0.075, 22.6 s, 6 of 6 fields verified, 0 retries. Source: runs/20261210-065547-365-v3.json (n=1).
+      Call 2 was fetch_pages + extract_sections in one turn (max_calls_per_turn 2); context_chars per call 358 -> 6,307 -> 11,349 -> 16,334 -> 19,589 with digested_turns 0,0,1,2,3.
+  Quota: later v1 runs (runs/20261210-065621-751-v1.json, 065838-404, 070105-227) died with 429 RESOURCE_EXHAUSTED on
+      generativelanguage.googleapis.com/generate_content_free_tier_requests; the server's retryDelay was 37 s, then 3,780 s down to 3,445 s (about an hour). The old loop capped every wait at 45 s and retried
+      three times blind (model_error after 128 to 136 s spent in that one model call). The earlier 59 s v2 call is attributed to the same free-tier quota (the project owner's reading); that run itself did not record the error.
+      Since then every version stops on such a 429 as outcome quota_exhausted instead of retrying (see "How I fixed it").
 
 Facts measured on 2026-12-10 BEFORE any live agent run (curl, plain GET). Re-measure from runs/*.json before quoting:
   raw HTML size: dev.to/challenges/sentry-2026-12-02 = 93,464 bytes; cloud9.devpost.com/rules = 174,636; codegeist2026.devpost.com/rules = 171,156
@@ -89,9 +94,10 @@ TODO: screenshot of the slowest span (v2 step 8) and of token growth across step
 
 Observed so far (live runs, see the note at the top; add a trace screenshot for each, drop any item a trace does not support):
 
+0. **Free-tier quota, not the agent.** Several v1 runs ended as `model_error` after 128 to 136 s in the failing model call: 429 RESOURCE_EXHAUSTED, quota metric `generate_content_free_tier_requests`, the server asking for 37 s and then about an hour, and three blind 45 s retries in between. TODO: screenshot of the failed run with its `retry.backoff` spans (runs/20261210-0656*, 0658*, 0701*).
 1. **v1: raw HTML in the context.** One `fetch_page` result is raw HTML; the history is re-sent every turn, so input tokens per call went 1,559 -> 36,507 -> 53,441 -> 71,929. Cash prize came back "MIXED" and nothing was verified. TODO: bytes/tokens of the `fetch_page` span.
 2. **v2: cheaper per call, slower overall.** Input tokens -52%, but 10 model calls, six `extract_sections` calls one after another, and the run ended on the step cap (forced finish at step 10). Total 83.5 s against 17.8 s for v1. TODO: trace screenshot showing the staircase of sequential tool spans.
-3. **v2: a 59 s model call.** Steps 7 and 8 each retried twice; step 8 took 59,197 ms. The retry loop discarded the error, so the trace could not say why. TODO: after a v2/v3 re-run, state the cause from `steps[].retries[]` / the `retry.backoff` spans (status, code, quota metric, server delay). Do not claim it was a 429 unless a record says so.
+3. **v2: a 59 s model call.** Steps 7 and 8 each retried twice; step 8 took 59,197 ms. The retry loop discarded the error, so that trace could not say why. The later quota failures (item 0) are the likely cause, but the v2 run itself has no record of it: say "attributed", not "recorded". TODO: if a v2 re-run hits a retry, use its `steps[].retries[]` as the proof.
 4. Blocked pages / 403 and retry loops. TODO: real or injected? (see notes at the top)
 5. Confident answers without evidence. TODO: v1 `validation.audit` (quotes given vs quotes found on the page).
 6. Anything else the traces surprised me with. TODO
@@ -113,6 +119,8 @@ Observed so far (live runs, see the note at the top; add a trace screenshot for 
 - *A budget the model can see.* The first prompt and every tool result carry the number of model calls left and an instruction to finish; the last call only allows `finish`. Target: 5 calls or fewer. TODO: did it get there? (`totals.steps`)
 - Same evidence enforcement as v2.
 
+**Quota-aware stop (all versions, shared classifier in `src/agent/retry.ts`):** a 429 whose server `retryDelay` is longer than the remaining retry budget (v3: what is left of 30 s; v1/v2, which have no total budget: one 45 s wait) is not retried. The run ends as `quota_exhausted`, the step records `failure.reason`, quota metric and server delay, `run.quota` holds the same, and a `retry.give_up` span (status error) sits next to the failed `gen_ai.generate_content`. A per-day quota id also stops at once. `npm run eval` stops the whole batch on it, prints what finished and what did not, and exits 3. The web compare table takes medians over verdict runs only and shows a "Failed" column (for example "3 × 429 quota"). TODO: before/after trace of the same quota failure (v1 old: 3 blind waits; now: one wait of 37 s, then stop).
+
 Eval table (`npm run eval`): TODO paste the v1, v2 and v3 tables. Say which cases are verified and which are not graded.
 
 ## Traces and Screenshots
@@ -122,6 +130,7 @@ REQUIRED by the template. TODO:
 - Sentry trace of a v1 run (screenshot + link if public)
 - Sentry trace of a v2 run
 - Sentry trace of a v3 run (batched fetch, one extraction turn, pruned context)
+- A failed run with a `retry.give_up` span (quota_exhausted) next to the failed model call
 - A `retry.backoff` span with its `scout.retry.*` attributes, next to the failed model call (only if it happened)
 - Agents / AI view overview
 - Conversations view

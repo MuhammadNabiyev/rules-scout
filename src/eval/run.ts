@@ -1,4 +1,5 @@
-// npm run eval -- --version v1|v2|v3 [--case <id>] [--delay-ms 4000] [--inject-block devpost.com]
+// npm run eval -- --version v1|v2|v3 [--case <id>] [--model <name>] [--delay-ms 4000] [--inject-block devpost.com]
+// Exit code: 0 all verdicts, 1 some case ended without a verdict, 2 bad usage, 3 stopped because the API quota is exhausted.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,9 +7,9 @@ import { parseArgs } from 'node:util';
 import * as Sentry from '@sentry/node';
 import { createGeminiClient } from '../agent/llm.ts';
 import { runScout, type RunSummary } from '../agent/run.ts';
-import { DEFAULT_PROFILE, getModelName, isVersion, MissingEnvError, requireEnv } from '../config.ts';
+import { DEFAULT_PROFILE, resolveModel, isVersion, MissingEnvError, requireEnv } from '../config.ts';
 import { parseInjectBlock } from '../http.ts';
-import { fmtInt, fmtMs, fmtUsd } from '../report.ts';
+import { fmtDuration, fmtInt, fmtMs, fmtUsd } from '../report.ts';
 import { DEFAULT_RUNS_DIR, persistRun } from '../runs.ts';
 import { countResults, fieldStrip, FIELDS, scoreCase, type EvalCase, type FieldName, type FieldResult } from './score.ts';
 
@@ -90,6 +91,18 @@ export function renderTable(rows: EvalRow[]): string {
   return [line(head), sep, ...body.map(line), sep, line(total), '', 'Per field (ok = correct, ?? = unknown/unverified, XX = wrong, -- = not graded):', ...strips].join('\n');
 }
 
+/** Printed when the batch is cut short by an exhausted API quota: what happened, what finished, what did not run. */
+export function renderQuotaStop(run: Pick<RunSummary, 'quota' | 'error'>, finishedIds: string[], notRunIds: string[], model: string): string {
+  const q = run.quota;
+  const ask = q?.server_delay_ms != null ? `the server asked for a ${fmtDuration(q.server_delay_ms)} delay` : 'a per-day quota';
+  return [
+    `STOPPED: the Gemini quota is exhausted (${q?.code ?? '429'}${q?.metric ? ` on ${q.metric}` : ''}; ${ask}). Retrying cannot help, so the rest of the batch was skipped.`,
+    `Finished: ${finishedIds.length ? finishedIds.join(', ') : '(none)'}`,
+    `Not completed: ${notRunIds.length ? notRunIds.join(', ') : '(none)'}`,
+    `Next: wait for the quota to reset, or use another model (--model <name>, now ${model}), then run the remaining cases with --case <id>.`,
+  ].join('\n');
+}
+
 async function main(): Promise<number> {
   const { values } = parseArgs({
     options: {
@@ -126,7 +139,7 @@ async function main(): Promise<number> {
     return 2;
   }
 
-  const model = values.model ?? getModelName();
+  const model = resolveModel(values.model);
   const runsDir = values['runs-dir'] ?? DEFAULT_RUNS_DIR;
   const llm = createGeminiClient({ apiKey: env.geminiApiKey, ...(process.env.GEMINI_BASE_URL ? { baseUrl: process.env.GEMINI_BASE_URL } : {}) });
   const injectBlock = parseInjectBlock(values['inject-block'] ?? process.env.SCOUT_INJECT_BLOCK);
@@ -134,6 +147,7 @@ async function main(): Promise<number> {
 
   console.log(`Eval: ${selected.length} case(s), version ${values.version}, model ${model}${injectBlock.length ? `, FAULT INJECTION on ${injectBlock.join(',')}` : ''}\n`);
   const rows: EvalRow[] = [];
+  let stopped: { case_id: string; not_run: string[]; quota: RunSummary['quota'] } | null = null;
   for (const [i, c] of selected.entries()) {
     process.stdout.write(`[${i + 1}/${selected.length}] ${c.id} ... `);
     try {
@@ -141,19 +155,26 @@ async function main(): Promise<number> {
       const file = await persistRun(run, runsDir);
       rows.push(rowFromRun(c, run, file));
       console.log(`${run.outcome} in ${fmtMs(run.latency_ms)}`);
+      if (run.outcome === 'quota_exhausted') {
+        const notRun = selected.slice(i + 1).map((x) => x.id);
+        stopped = { case_id: c.id, not_run: notRun, quota: run.quota };
+        console.log('\n' + renderQuotaStop(run, rows.filter((r) => r.outcome === 'verdict').map((r) => r.case_id), [c.id, ...notRun], model));
+        break;
+      }
     } catch (e) {
       Sentry.captureException(e);
       console.log(`crashed: ${(e as Error).message}`);
     }
     if (delay && i < selected.length - 1) await new Promise((r) => setTimeout(r, delay));
   }
-  console.log('\n' + renderTable(rows));
+  if (rows.length) console.log('\n' + renderTable(rows));
 
   const out = join(runsDir, `eval-${new Date().toISOString().replace(/[:.]/g, '-')}-${values.version}.json`);
   await mkdir(runsDir, { recursive: true });
-  await writeFile(out, JSON.stringify({ schema: 'rules-scout.eval/1', version: values.version, model, at: new Date().toISOString(), fault_injection: injectBlock, fields: FIELDS, rows }, null, 2) + '\n');
+  await writeFile(out, JSON.stringify({ schema: 'rules-scout.eval/1', version: values.version, model, at: new Date().toISOString(), fault_injection: injectBlock, fields: FIELDS, stopped, rows }, null, 2) + '\n');
   console.log(`\nSaved: ${out}`);
   await Sentry.flush(15_000);
+  if (stopped) return 3;
   return rows.some((r) => r.outcome !== 'verdict') ? 1 : 0;
 }
 

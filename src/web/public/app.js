@@ -52,7 +52,7 @@ function evidenceBlock(claim) {
 }
 
 function claimRow(label, valueText, claim, extra = []) {
-  return el('div', { class: 'claim' }, el('dt', { text: label }), el('dd', {}, el('span', { class: 'value', text: valueText }), badge(claim.status), extra, evidenceBlock(claim)));
+  return el('div', { class: 'claim' }, el('dt', { text: label }), el('dd', {}, el('div', { class: 'claim-head' }, el('span', { class: 'value', text: valueText }), badge(claim.status)), extra, evidenceBlock(claim)));
 }
 
 function renderVerdict(run) {
@@ -73,7 +73,7 @@ function renderVerdict(run) {
   dl.append(claimRow('Deadline', [d.date, d.time, d.timezone].filter(Boolean).join(' ') || 'unknown', d));
   const w = v.what_to_submit;
   dl.append(claimRow('What to submit', w.items.length ? '' : 'unknown', w, w.items.length ? [el('ul', { class: 'flags' }, w.items.map((i) => el('li', { text: i })))] : []));
-  const flags = el('div', { class: 'claim' }, el('dt', { text: 'Red flags' }), el('dd', {}, v.red_flags.length ? el('ul', { class: 'flags' }, v.red_flags.map((f) => el('li', {}, el('span', { text: f.flag }), badge(f.status), f.evidence ? el('blockquote', { class: 'quote', text: f.evidence.quote }) : null))) : el('span', { text: 'none reported' })));
+  const flags = el('div', { class: 'claim' }, el('dt', { text: 'Red flags' }), el('dd', {}, v.red_flags.length ? el('ul', { class: 'flags' }, v.red_flags.map((f) => el('li', {}, el('div', { class: 'claim-head' }, el('span', { text: f.flag }), badge(f.status)), evidenceBlock(f)))) : el('span', { text: 'none reported' })));
   dl.append(flags);
   box.append(dl);
   if (v.summary) box.append(el('p', { text: v.summary }));
@@ -98,17 +98,48 @@ function showRun(run) {
   );
 }
 
+const runDetails = new Map();
+const verdictFields = ['eligible_country', 'solo_allowed', 'students_only', 'cash_prize', 'deadline', 'what_to_submit'];
+
+// "3 × 429 quota": how many runs of this version failed, and the most common reason (+N for the rest)
+function failedSummary(rs) {
+  const failed = rs.filter((r) => r.outcome !== 'verdict');
+  if (!failed.length) return { text: '0', failed: 0 };
+  const counts = new Map();
+  for (const r of failed) {
+    const reason = r.failure_reason ?? r.outcome;
+    counts.set(reason, (counts.get(reason) ?? 0) + 1);
+  }
+  const [[main, n]] = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const rest = failed.length - n;
+  return { text: `${n} × ${main}${rest ? ` +${rest} other` : ''}`, failed: failed.length };
+}
+
 function renderCompare(runs) {
   const tbody = $('compare').querySelector('tbody');
   tbody.replaceChildren();
-  for (const version of ['v1', 'v2', 'v3']) {
+  const rows = ['v1', 'v2', 'v3'].map((version) => {
     const rs = runs.filter((r) => r.version === version);
-    const med = (f) => median(rs.map(f));
-    const costs = rs.map((r) => r.totals.cost_usd_estimate).filter((c) => c !== null);
-    const cells = rs.length
-      ? [version, rs.length, `${rs.filter((r) => r.outcome === 'verdict').length}/${rs.length}`, med((r) => r.totals.steps), fmtInt(med((r) => r.totals.tokens_in)), fmtInt(med((r) => r.totals.tokens_out)), fmtMs(med((r) => r.latency_ms)), fmtUsd(median(costs)), rs.reduce((a, r) => a + r.totals.tool_errors, 0), rs.reduce((a, r) => a + (r.totals.model_retries ?? 0), 0)]
-      : [version, 0, '-', '-', '-', '-', '-', '-', '-', '-'];
-    tbody.append(el('tr', {}, cells.map((c, i) => el(i === 0 ? 'th' : 'td', { ...(i === 0 ? { scope: 'row' } : {}), text: String(c) }))));
+    // medians only over runs that produced a verdict; a run that died on a quota error says nothing about tokens or latency
+    const ok = rs.filter((r) => r.outcome === 'verdict');
+    const med = (f) => median(ok.map(f));
+    const costs = ok.map((r) => r.totals.cost_usd_estimate).filter(Number.isFinite);
+    const verified = ok.length && ok.every((r) => runDetails.has(r.run_id))
+      ? med((r) => verdictFields.filter((key) => runDetails.get(r.run_id)?.verdict?.[key]?.status === 'verified').length)
+      : null;
+    return { version, count: rs.length, ok: ok.length, failed: failedSummary(rs), values: ok.length ? [med((r) => r.totals.tokens_in), med((r) => r.totals.steps), med((r) => r.latency_ms), median(costs), med((r) => r.totals.model_retries ?? 0), verified] : Array(6).fill(null) };
+  });
+  const best = Array.from({ length: 6 }, (_, i) => {
+    const values = rows.map((r) => r.values[i]).filter(Number.isFinite);
+    return values.length ? (i === 5 ? Math.max(...values) : Math.min(...values)) : null;
+  });
+  const format = [fmtInt, fmtInt, fmtMs, fmtUsd, fmtInt, (n) => `${n}/6`];
+  for (const row of rows) {
+    tbody.append(el('tr', {},
+      el('th', { scope: 'row' }, row.version, el('span', { class: 'sample-count', text: row.count ? `${row.ok} of ${row.count} run${row.count === 1 ? '' : 's'} ok` : 'no runs' })),
+      row.values.map((value, i) => el('td', { class: value !== null && value === best[i] ? 'best' : '', text: value === null ? '—' : format[i](value) })),
+      el('td', { class: row.failed.failed ? 'bad failed' : 'failed', text: row.count ? row.failed.text : '—' }),
+    ));
   }
 }
 
@@ -123,7 +154,7 @@ function renderHistory(runs) {
       const res = await fetch(`/api/runs/${encodeURIComponent(r.run_id)}`);
       if (res.ok) {
         showRun((await res.json()).run);
-        $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('result').scrollIntoView({ behavior: 'instant', block: 'start' });
       }
     });
     const href = r.sentry_trace_url && safeHref(r.sentry_trace_url);
@@ -132,7 +163,7 @@ function renderHistory(runs) {
         el('td', { text: new Date(r.started_at).toLocaleString() }),
         el('td', { text: r.version }),
         el('td', { title: r.url, text: r.url }),
-        el('td', { class: r.outcome === 'verdict' ? '' : 'bad', text: r.outcome }),
+        el('td', { class: r.outcome === 'verdict' ? '' : 'bad' }, r.outcome, r.failure_reason ? el('span', { class: 'sample-count', text: r.failure_reason }) : null),
         el('td', { text: String(t.steps) }),
         el('td', { text: fmtInt(t.tokens_in) }),
         el('td', { text: fmtInt(t.tokens_out) }),
@@ -151,6 +182,13 @@ async function refresh() {
   const { runs } = await res.json();
   renderCompare(runs);
   renderHistory(runs);
+  await Promise.all(runs.filter((r) => !runDetails.has(r.run_id)).map(async (r) => {
+    try {
+      const detail = await fetch(`/api/runs/${encodeURIComponent(r.run_id)}`);
+      if (detail.ok) runDetails.set(r.run_id, (await detail.json()).run);
+    } catch { /* Leave unavailable verification counts blank. */ }
+  }));
+  renderCompare(runs);
 }
 
 function setStatus(text, isError = false) {

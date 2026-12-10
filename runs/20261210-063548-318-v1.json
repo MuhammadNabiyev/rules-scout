@@ -1,0 +1,269 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-063548-afjsr",
+  "started_at": "2026-12-10T06:35:48.318Z",
+  "finished_at": "2026-12-10T06:36:06.136Z",
+  "version": "v1",
+  "agent_name": "Rules Scout v1",
+  "model": "gemini-3.5-flash",
+  "url": "https://dev.to/challenges/sentry-2026-12-02",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-063548-afjsr",
+  "trace_id": "df3493d97bd74e57beef967c10673c24",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/df3493d97bd74e57beef967c10673c24/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 17818,
+  "totals": {
+    "steps": 4,
+    "tool_calls": 4,
+    "tool_errors": 0,
+    "tokens_in": 163436,
+    "tokens_out": 3648,
+    "thinking_tokens": 2843,
+    "cost_usd_estimate": 0.27798599999999996,
+    "page_bytes_raw": 192466,
+    "tool_output_chars": 200493,
+    "model_retries": 0,
+    "repeated_url_fetches": 0
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 1672,
+      "tokens_in": 1559,
+      "tokens_out": 165,
+      "thinking_tokens": 129,
+      "cost_usd": 0.0038235,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 4602,
+      "tokens_in": 36507,
+      "tokens_out": 843,
+      "thinking_tokens": 803,
+      "cost_usd": 0.0623475,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 1177,
+      "tokens_in": 53441,
+      "tokens_out": 66,
+      "thinking_tokens": 37,
+      "cost_usd": 0.0807555,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "forced_finish": false
+    },
+    {
+      "n": 4,
+      "latency_ms": 9697,
+      "tokens_in": 71929,
+      "tokens_out": 2574,
+      "thinking_tokens": 1874,
+      "cost_usd": 0.1310595,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 0,
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://dev.to/challenges/sentry-2026-12-02"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 267,
+      "output_chars": 97498,
+      "raw_bytes": 93464,
+      "fault_injected": false
+    },
+    {
+      "step": 2,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://dev.to/page/sentry-2026-12-02-contest-rules"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 269,
+      "output_chars": 45418,
+      "raw_bytes": 43424,
+      "fault_injected": false
+    },
+    {
+      "step": 3,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://dev.to/page/official-hackathon-rules"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 104,
+      "output_chars": 57556,
+      "raw_bytes": 55578,
+      "fault_injected": false
+    },
+    {
+      "step": 4,
+      "name": "finish",
+      "args": {
+        "eligible_country": {
+          "value": "yes",
+          "evidence_quote": "The Contest is a skill-based contest open to individuals who are not residents of the following jurisdictions: Afghanistan, Belarus, Central African Republic, Cuba, Equatorial Guinea, Iran, Iraq, Kosovo, Libya, Myanmar (Burma), North Korea, Russia, South Sudan, Sudan, Syria, Tanzania, Venezuela, Yemen",
+          "source_url": "https://dev.to/page/official-hackathon-rules"
+        },
+        "students_only": {
+          "evidence_quote": "Participants must be 18+.",
+          "source_url": "https://dev.to/challenges/sentry-2026-12-02",
+          "value": "no"
+        },
+        "summary": "The Sentry Agent Tracing Challenge requires participants to build or trace an AI agent using Sentry Agent Tracing and publish a post on DEV documenting performance, issues, and fixes by December 27, 2026. Solo adult non-students residing in Azerbaijan are fully eligible to enter and win a portion of the $3,000 USD cash prize pool.",
+        "what_to_submit": {
+          "evidence_quote": "Every submission must:\n\n* Send agent traces to Sentry: model calls, tool calls, and token usage\n* Use those traces to show how the agent is set up, how it performs, and how you debugged it\n* Include traces and screenshots from Sentry, plus a brief write-up in the post\n* Include a demo: a video or a working link",
+          "source_url": "https://dev.to/challenges/sentry-2026-12-02",
+          "items": [
+            "DEV post using the provided submission template and tag #sentrychallenge",
+            "AI agent sending agent traces (model calls, tool calls, token usage) to Sentry",
+            "Write-up covering agent performance (latency, tokens, cost), what went wrong, and how it was fixed",
+            "Traces and screenshots from Sentry within the post",
+            "Demo video or working link showing the agent running"
+          ]
+        },
+        "red_flags": [],
+        "solo_allowed": {
+          "value": "yes",
+          "evidence_quote": "Each participant may submit one entry, individually or as part of a team.",
+          "source_url": "https://dev.to/challenges/sentry-2026-12-02"
+        },
+        "deadline": {
+          "date": "2026-12-27",
+          "source_url": "https://dev.to/challenges/sentry-2026-12-02",
+          "timezone": "PST",
+          "evidence_quote": "Contest entry period ends December 27, 2026 at 11:59 PM PST.",
+          "time": "23:59"
+        },
+        "cash_prize": {
+          "source_url": "https://dev.to/challenges/sentry-2026-12-02",
+          "amounts_text": "3 winners: $1,000 USD each (+ DEV++ Membership + Exclusive winner badge)",
+          "kind": "mixed",
+          "total_usd": 3000,
+          "evidence_quote": "Three winners: $1000 USD each"
+        }
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 5,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "yes",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "The Contest is a skill-based contest open to individuals who are not residents of the following jurisdictions: Afghanistan, Belarus, Central African Republic, Cuba, Equatorial Guinea, Iran, Iraq, Kosovo, Libya, Myanmar (Burma), North Korea, Russia, South Sudan, Sudan, Syria, Tanzania, Venezuela, Yemen",
+        "source_url": "https://dev.to/page/official-hackathon-rules"
+      },
+      "quote_found": true
+    },
+    "solo_allowed": {
+      "value": "yes",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "Each participant may submit one entry, individually or as part of a team.",
+        "source_url": "https://dev.to/challenges/sentry-2026-12-02"
+      },
+      "quote_found": true
+    },
+    "students_only": {
+      "value": "no",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "Participants must be 18+.",
+        "source_url": "https://dev.to/challenges/sentry-2026-12-02"
+      },
+      "quote_found": true
+    },
+    "cash_prize": {
+      "kind": "mixed",
+      "total_usd": 3000,
+      "amounts_text": "3 winners: $1,000 USD each (+ DEV++ Membership + Exclusive winner badge)",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "Three winners: $1000 USD each",
+        "source_url": "https://dev.to/challenges/sentry-2026-12-02"
+      },
+      "quote_found": true
+    },
+    "deadline": {
+      "date": "2026-12-27",
+      "time": "23:59",
+      "timezone": "PST",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "Contest entry period ends December 27, 2026 at 11:59 PM PST.",
+        "source_url": "https://dev.to/challenges/sentry-2026-12-02"
+      },
+      "quote_found": true
+    },
+    "what_to_submit": {
+      "items": [
+        "DEV post using the provided submission template and tag #sentrychallenge",
+        "AI agent sending agent traces (model calls, tool calls, token usage) to Sentry",
+        "Write-up covering agent performance (latency, tokens, cost), what went wrong, and how it was fixed",
+        "Traces and screenshots from Sentry within the post",
+        "Demo video or working link showing the agent running"
+      ],
+      "status": "unchecked",
+      "evidence": {
+        "quote": "Every submission must:\n\n* Send agent traces to Sentry: model calls, tool calls, and token usage\n* Use those traces to show how the agent is set up, how it performs, and how you debugged it\n* Include traces and screenshots from Sentry, plus a brief write-up in the post\n* Include a demo: a video or a working link",
+        "source_url": "https://dev.to/challenges/sentry-2026-12-02"
+      },
+      "quote_found": false
+    },
+    "red_flags": [],
+    "summary": "The Sentry Agent Tracing Challenge requires participants to build or trace an AI agent using Sentry Agent Tracing and publish a post on DEV documenting performance, issues, and fixes by December 27, 2026. Solo adult non-students residing in Azerbaijan are fully eligible to enter and win a portion of the $3,000 USD cash prize pool.",
+    "validation": {
+      "mode": "none",
+      "forced_unverified": [],
+      "audit": {
+        "claims_with_quote": 6,
+        "quotes_found": 5
+      }
+    }
+  },
+  "fault_injection": []
+}

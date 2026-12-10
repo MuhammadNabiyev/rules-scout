@@ -13,7 +13,7 @@ There are three versions of the agent, selectable with `--version v1|v2|v3`. v1 
 
 ## Status
 
-Everything here builds and `npm test` passes **without any API key** (mock Gemini, mock sites, in-memory Sentry transport). v1 and v2 were run live once each on 2026-12-10 (`gemini-3.5-flash`, real Sentry; one run each, so these are single runs, not medians): v1 used 163,436 input tokens in 4 calls (17.8 s); v2 used 77,975 in 10 calls (83.5 s, one call alone took 59.2 s after two retries whose cause was not recorded). **v3 was built from those findings and has not been run live**: this repo contains no live v3 numbers. Run `npm run eval -- --version v3` yourself and take numbers from `runs/*.json` and from Sentry.
+Everything here builds and `npm test` passes **without any API key** (mock Gemini, mock sites, in-memory Sentry transport). All three versions were run live on 2026-12-10 (`gemini-3.5-flash`, real Sentry; one run each, so these are single runs, not medians; the files are in `runs/`): v1 used 163,436 input tokens in 4 calls (17.8 s); v2 used 77,975 in 10 calls (83.5 s, one call alone took 59.2 s after two retries whose cause was not recorded); v3 used 26,321 in 5 calls (22.6 s, 6 of 6 fields verified). Later v1 runs failed on the **free-tier quota** (429 `RESOURCE_EXHAUSTED`, server delay 37 s then about an hour); those runs are kept too and are shown as failures, never averaged into the medians. Run `npm run eval` yourself for more samples.
 
 ## Setup
 
@@ -45,12 +45,13 @@ The CLI reads **only** environment variables (no `.env` loading) and exits with 
 ```
 npm run scout -- <url> [--version v1|v2|v3] [--country X] [--team] [--age N] [--student] [--model M] [--json] [--no-sentry]
 npm run eval  -- --version v1|v2|v3 [--case <id>] [--delay-ms 6000]
-npm run web                      # http://127.0.0.1:4317
+npm run web                      # http://127.0.0.1:4317 (SCOUT_PORT=4318 to change the port)
 npm test
 ```
 
+- `--model <name>` (scout and eval) overrides `GEMINI_MODEL`, which overrides the built-in default (`gemini-3.5-flash`).
 - `scout` prints the verdict report, the run totals and the trace id, and writes `runs/<timestamp>-<version>.json`.
-- `eval` runs every case in `eval/cases.json` sequentially (one Sentry trace and one conversation each) and prints a table: per case, correct / unknown / wrong, steps, tokens in/out, latency, estimated cost, tool errors; plus a per-field strip. Use `--delay-ms` on free-tier keys (requests-per-minute limits). The table is also saved as `runs/eval-*.json`.
+- `eval` runs every case in `eval/cases.json` sequentially (one Sentry trace and one conversation each) and prints a table: per case, correct / unknown / wrong, steps, tokens in/out, latency, estimated cost, tool errors; plus a per-field strip. Use `--delay-ms` on free-tier keys (requests-per-minute limits). If the API quota is exhausted (outcome `quota_exhausted`) the **whole batch stops**: it prints what finished and what was not completed, saves the eval file with a `stopped` entry, and exits with code 3 (1 = some case had no verdict, 2 = bad usage). The table is also saved as `runs/eval-*.json`.
 - `web` is a tiny local UI (paste URL, segmented v1/v2/v3 toggle, verdict card with evidence quotes, "view trace in Sentry" link, v1/v2/v3 comparison and run history). Each run is a child process of the CLI, so every run gets its own Sentry environment and flush. It listens on 127.0.0.1 only and rejects foreign `Host`/`Origin` headers. Minimal styling on purpose.
 - Keyless smoke tests of the real entry points: `npm run verify:tracing` (real SDK + local mock Gemini + in-memory Sentry transport, prints the captured span tree), `npm run e2e:local` (real CLI + `src/instrument.ts` + real HTTP transport into a local sink; fetches the real DEV page), `npm run e2e:web` (web server end to end).
 
@@ -111,6 +112,10 @@ All versions: Gemini function calling in `ANY` mode (the model must call a tool 
 
 The caps in v3 (7,000 chars per extraction, 6 digest lines of 220 chars, keep 1 recent tool turn, 30 s retry budget, 6 steps with a target of 5) are design choices, not tuned values; they are constants in `src/tools/extractSectionsTool.ts`, `src/agent/run.ts` and `src/agent/retry.ts`.
 
+### Quota exhaustion (all versions)
+
+On the free tier the API answers 429 `RESOURCE_EXHAUSTED` and says how long to wait. In the live runs that was 37 s once and then about an hour; the old loop capped each wait at 45 s and retried three times blind (about two minutes per run, then `model_error`). Now one classifier (`isQuotaExhausted` in `src/agent/retry.ts`) is shared by all versions: a 429 whose server delay is longer than the remaining retry budget, or a per-day quota id, is **not retried**. The run ends as `quota_exhausted`; the budget is the policy's difference: v3 has 30 s of total waiting, v1/v2 have no total, so for them one 45 s wait is the budget (a 37 s hint is still waited out, an hour is not). It is recorded in `steps[].failure` and `quota` of the run JSON (metric, id, server delay, remaining budget) and as a `retry.give_up` span with status error. In the web UI the compare table takes medians only over runs that ended in a verdict and shows a "Failed" column (count and main reason, e.g. "3 × 429 quota").
+
 ### Why a retry happened (v3 and v2 records)
 
 The `@google/genai` error carries the whole API error body in its message. `parseApiError` (`src/agent/llm.ts`) pulls out the API status (`RESOURCE_EXHAUSTED`, `UNAVAILABLE`, ...), the human message, the delay the server asked for (`RetryInfo.retryDelay`) and the quota that was hit (`QuotaFailure.violations[].quotaMetric`, which separates a per-minute request limit from a token limit). `src/agent/retry.ts` stores one record per retry in `steps[].retries[]` of the run JSON (a failed step keeps its records and `failure.reason`: `non_retryable`, `retries_exhausted` or `retry_budget_exhausted`) and wraps the wait in a `retry.backoff` span:
@@ -150,7 +155,7 @@ On 2026-12-10 the Devpost sub-pages (`/rules`) returned HTTP 200 to plain GET re
 
 ## Limitations
 
-- v3 has not been run live (see Status): no real v3 latency/token/cost figures, and its prompt and caps have not been tuned against the real model. The cause of the 59 s v2 call is unknown, because the v2 run predates the retry records.
+- v3 has one live run (see Status), not a sample: its prompt and caps have not been tuned against the real model. The 59 s v2 call is attributed to the free-tier quota but was not recorded as such, because that run predates the retry records.
 - The evidence check proves that a quote exists on a fetched page, not that it supports the claim. Numbers and dates in the verdict are not cross-checked against the quote.
 - v2 and v3 cap output at 4,096 tokens including thinking; a model that thinks longer would hit `MAX_TOKENS` and the run ends as `no_verdict`.
 - HTML to text is regex-based: JavaScript-rendered pages come back as `empty_page`, PDFs as `unsupported_content`.

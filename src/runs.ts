@@ -42,6 +42,23 @@ export async function loadRuns(dir = DEFAULT_RUNS_DIR): Promise<Array<RunSummary
       /* skip unreadable files */
     }
   }
-  const seq = (f: string) => Number(/-v[12]-(\d+)\.json$/.exec(f)?.[1] ?? 1);
+  const seq = (f: string) => Number(/-v[123]-(\d+)\.json$/.exec(f)?.[1] ?? 1);
   return out.sort((a, b) => a.started_at.localeCompare(b.started_at) || seq(a.file) - seq(b.file));
+}
+
+/**
+ * Short, honest label for why a run did not end in a verdict ("429 quota", "503 unavailable", "step cap" ...); null for a verdict.
+ * Works on old run files too (before `failure`/`quota` existed it falls back to the status in the error text).
+ */
+export function failureReason(r: Pick<RunSummary, 'outcome' | 'error' | 'steps'> & { quota?: RunSummary['quota'] | undefined }): string | null {
+  if (r.outcome === 'verdict') return null;
+  const failure = [...(r.steps ?? [])].reverse().find((s) => s.failure)?.failure ?? null;
+  if (r.outcome === 'quota_exhausted' || r.quota || (failure?.status === 429 && failure.code === 'RESOURCE_EXHAUSTED')) return '429 quota';
+  if (r.outcome === 'model_error') {
+    const status = failure?.status ?? Number(/\b(429|500|503|504|400|401|403|404)\b/.exec(r.error ?? '')?.[1] ?? NaN);
+    if (status === 429) return '429 rate limit';
+    if (Number.isFinite(status)) return `${status} ${(failure?.code ?? 'error').toLowerCase().replace(/_/g, ' ')}`;
+    return failure?.code === 'NETWORK_ERROR' ? 'network error' : 'model error';
+  }
+  return { max_steps: 'step cap', no_verdict: 'no verdict', invalid_verdict: 'invalid verdict' }[r.outcome] ?? r.outcome;
 }

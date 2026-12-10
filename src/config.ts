@@ -35,6 +35,11 @@ export function getModelName(env: NodeJS.ProcessEnv = process.env): string {
   return env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
 }
 
+/** --model wins over GEMINI_MODEL, which wins over the built-in default (used by scout and eval) */
+export function resolveModel(flag: string | undefined, env: NodeJS.ProcessEnv = process.env): string {
+  return flag?.trim() || getModelName(env);
+}
+
 export class MissingEnvError extends Error {
   constructor(public readonly missing: string[]) {
     super(

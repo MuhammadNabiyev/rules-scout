@@ -294,17 +294,51 @@ describe('v3 loop: retries are visible', () => {
     expect(agent.data).toMatchObject({ 'scout.model_retries': 2, 'scout.retry_policy': 'v3_jitter_budgeted' });
   });
 
-  it('fails fast instead of waiting out a long quota delay, and says why', async () => {
+  it('stops on the second long wait instead of burning the budget on blind retries', async () => {
     const sleeps: number[] = [];
     const llm = scriptedLlm([ok('fetch_pages', { urls: [A] }), { error: quota(28_000) }]);
     const run = await scoutV3(llm, { sleep: async (ms) => void sleeps.push(ms), random: () => 0 });
-    expect(run.outcome).toBe('model_error');
-    expect(sleeps).toEqual([28_000]);
-    expect(run.error).toContain('retry budget of 30000 ms');
+    expect(run.outcome).toBe('quota_exhausted');
+    expect(sleeps).toEqual([28_000]); // first wait fits the 30 s budget, the second would not
+    expect(run.error).toContain('quota exhausted');
     const failed = run.steps.at(-1)!;
-    expect(failed).toMatchObject({ n: 2, model_retries: 1, failure: { reason: 'retry_budget_exhausted', status: 429, code: 'RESOURCE_EXHAUSTED' } });
+    expect(failed).toMatchObject({ n: 2, model_retries: 1, failure: { reason: 'quota_exhausted', status: 429, code: 'RESOURCE_EXHAUSTED', server_delay_ms: 28_000 } });
     expect(failed.retries[0]).toMatchObject({ server_delay_ms: 28_000, quota_metric: expect.stringContaining('free_tier') });
     expect(run.totals.model_retries).toBe(1);
+  });
+
+  it('quota_exhausted: no retry for a 37 s hint, recorded in the run JSON and as a span error', async () => {
+    const sleeps: number[] = [];
+    const llm = scriptedLlm([{ error: quota(37_000) }]);
+    const run = await scoutV3(llm, { sleep: async (ms) => void sleeps.push(ms) });
+    expect(run.outcome).toBe('quota_exhausted');
+    expect(sleeps).toEqual([]);
+    expect(llm.requests).toHaveLength(1);
+    expect(run.quota).toEqual({ metric: expect.stringContaining('free_tier_requests'), id: null, server_delay_ms: 37_000, remaining_budget_ms: 30_000, step: 1, code: 'RESOURCE_EXHAUSTED' });
+    expect(run.steps[0]).toMatchObject({ model_retries: 0, failure: { reason: 'quota_exhausted', status: 429 } });
+
+    const spans = await spansOf(run.trace_id);
+    const giveUp = byOp(spans, 'retry.give_up');
+    expect(giveUp).toHaveLength(1);
+    expect(isError(giveUp[0]!)).toBe(true);
+    expect(giveUp[0]!.name).toBe('retry_give_up (quota_exhausted) after 429 RESOURCE_EXHAUSTED');
+    expect(giveUp[0]!.data).toMatchObject({ 'error.type': 'quota_exhausted', 'scout.retry.server_delay_ms': 37_000, 'scout.retry.remaining_budget_ms': 30_000, 'scout.retry.status': 429 });
+    expect(giveUp[0]!.parent_span_id).toBe(byOp(spans, 'gen_ai.invoke_agent')[0]!.span_id);
+    const agent = byOp(spans, 'gen_ai.invoke_agent')[0]!;
+    expect(isError(agent)).toBe(true);
+    expect(agent.data).toMatchObject({ 'scout.outcome': 'quota_exhausted', 'scout.quota_exhausted': true, 'scout.quota_server_delay_ms': 37_000 });
+    expect(byOp(spans, 'retry.backoff')).toHaveLength(0);
+  });
+
+  it('v1 replay of the live failure: waits the 37 s it was asked for, then stops at the ~1 h delay (2 requests, not 4)', async () => {
+    const sleeps: number[] = [];
+    const llm = scriptedLlm([{ error: quota(37_000) }, { error: quota(3_780_000) }]);
+    const run = await runScout({ url: A, version: 'v1', model: 'gemini-3.5-flash', llm, http: fakeHttp({}), sleep: async (ms) => void sleeps.push(ms) });
+    expect(run.outcome).toBe('quota_exhausted');
+    expect(sleeps).toEqual([37_000]);
+    expect(llm.requests).toHaveLength(2);
+    expect(run.quota).toMatchObject({ server_delay_ms: 3_780_000, remaining_budget_ms: 45_000 });
+    expect(renderReport(run)).toMatch(/Quota exhausted at step 1: .*free_tier_requests; the server asked for a 63 min delay/);
   });
 
   it('v2 keeps its delays but now also records why it retried', async () => {

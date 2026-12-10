@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isNetworkError, LlmError, parseApiError, parseRetryDelayMs } from '../src/agent/llm.ts';
-import { callWithRetry, computeWaitMs, describeError, isRetryable, ModelCallError, RETRY_LEGACY, RETRY_V3, type RetryPolicy } from '../src/agent/retry.ts';
+import { callWithRetry, computeWaitMs, describeError, isQuotaExhausted, isRetryable, ModelCallError, remainingBudgetMs, RETRY_LEGACY, RETRY_V3, type RetryPolicy } from '../src/agent/retry.ts';
 
 // the body @google/genai puts into ApiError.message for a free-tier 429
 const QUOTA_BODY = JSON.stringify({
@@ -61,7 +61,7 @@ describe('computeWaitMs', () => {
 
 describe('isRetryable / describeError', () => {
   it('retries 429/500/503/504, not 400/404; transport errors only when the policy says so', () => {
-    const info = (status: number | null, code: string | null = null) => ({ status, code, quotaMetric: null, serverDelayMs: null, message: '' });
+    const info = (status: number | null, code: string | null = null) => ({ status, code, quotaMetric: null, quotaId: null, serverDelayMs: null, message: '' });
     for (const s of [429, 500, 503, 504]) expect(isRetryable(info(s), RETRY_V3)).toBe(true);
     for (const s of [400, 401, 404]) expect(isRetryable(info(s), RETRY_V3)).toBe(false);
     expect(isRetryable(info(null, 'NETWORK_ERROR'), RETRY_V3)).toBe(true);
@@ -71,7 +71,7 @@ describe('isRetryable / describeError', () => {
 
   it('reads status, code, quota and delay off an LlmError', () => {
     const e = new LlmError('raw', 429, 4000, { code: 'RESOURCE_EXHAUSTED', quotaMetric: 'm', detail: 'quota text' });
-    expect(describeError(e)).toEqual({ status: 429, code: 'RESOURCE_EXHAUSTED', quotaMetric: 'm', serverDelayMs: 4000, message: 'quota text' });
+    expect(describeError(e)).toEqual({ status: 429, code: 'RESOURCE_EXHAUSTED', quotaMetric: 'm', quotaId: null, serverDelayMs: 4000, message: 'quota text' });
     expect(describeError(new Error('x'))).toMatchObject({ status: null, code: null, message: 'x' });
   });
 });
@@ -95,15 +95,14 @@ describe('callWithRetry', () => {
     ]);
   });
 
-  it('gives up before sleeping when a wait would blow the total retry budget', async () => {
-    const f = flaky([quota(28_000), quota(28_000), quota(28_000)]);
+  it('gives up before sleeping when a jittered wait would blow the total retry budget', async () => {
+    const policy: RetryPolicy = { ...RETRY_V3, maxTotalWaitMs: 2000 };
+    const f = flaky(Array.from({ length: 5 }, () => new LlmError('busy', 503, null, { code: 'UNAVAILABLE' })));
     const sleeps: number[] = [];
-    const err = await callWithRetry({ generate: f.generate, policy: RETRY_V3, sleep: async (ms) => void sleeps.push(ms), random: () => 0, step: 3 }).catch((e) => e);
-    expect(err).toBeInstanceOf(ModelCallError);
-    expect(err).toMatchObject({ reason: 'retry_budget_exhausted', lastStatus: 429, lastCode: 'RESOURCE_EXHAUSTED' });
-    expect(err.retries).toHaveLength(1);
-    expect(sleeps).toEqual([28_000]); // the second 28 s wait (56 s total > 30 s) was never started
-    expect(err.message).toContain('retry budget of 30000 ms');
+    const err = await callWithRetry({ generate: f.generate, policy, sleep: async (ms) => void sleeps.push(ms), random: () => 0.999, step: 3 }).catch((e) => e);
+    expect(err).toMatchObject({ reason: 'retry_budget_exhausted', lastStatus: 503 });
+    expect(sleeps).toEqual([999]); // the second wait (1,998 ms, 2,997 ms in total) was never started
+    expect(err.message).toContain('retry budget of 2000 ms');
   });
 
   it('stops after maxRetries and keeps every record on the error', async () => {
@@ -129,5 +128,73 @@ describe('callWithRetry', () => {
     expect((await callWithRetry({ generate: v3.generate, policy: RETRY_V3, sleep: async () => undefined, random: () => 0, step: 1 })).retries[0]).toMatchObject({ status: null, code: 'NETWORK_ERROR' });
     const legacy = flaky([net()]);
     expect(await callWithRetry({ generate: legacy.generate, policy: RETRY_LEGACY, sleep: async () => undefined, random: () => 0, step: 1 }).catch((e) => e)).toMatchObject({ reason: 'non_retryable' });
+  });
+});
+
+describe('quota exhaustion (the same classifier for every policy)', () => {
+  const FREE_TIER = 'generativelanguage.googleapis.com/generate_content_free_tier_requests';
+  const quota = (delay: number | null, id: string | null = null) => new LlmError('raw', 429, delay, { code: 'RESOURCE_EXHAUSTED', quotaMetric: FREE_TIER, quotaId: id, detail: 'You exceeded your current quota' });
+  const noWait = { sleep: async () => undefined, random: () => 0, step: 2 };
+  function failing(errors: Error[]) {
+    let n = 0;
+    return { calls: () => n, generate: async () => { throw errors[Math.min(n++, errors.length - 1)]!; } };
+  }
+
+  it('classifies: 429 with a delay beyond the remaining budget, or a per-day quota; nothing else', () => {
+    const base = { status: 429, code: 'RESOURCE_EXHAUSTED', quotaMetric: null, quotaId: null, serverDelayMs: null, message: '' };
+    expect(isQuotaExhausted({ ...base, serverDelayMs: 37_000 }, 30_000)).toBe(true);
+    expect(isQuotaExhausted({ ...base, serverDelayMs: 28_000 }, 30_000)).toBe(false);
+    expect(isQuotaExhausted({ ...base, serverDelayMs: 3_600_000 }, 45_000)).toBe(true);
+    expect(isQuotaExhausted({ ...base }, 30_000)).toBe(false); // no hint: ordinary backoff
+    expect(isQuotaExhausted({ ...base, quotaId: 'GenerateRequestsPerDayPerProjectPerModel-FreeTier' }, 30_000)).toBe(true);
+    expect(isQuotaExhausted({ ...base, status: 503, serverDelayMs: 3_600_000 }, 30_000)).toBe(false);
+  });
+
+  it('budget: v3 has a total, the legacy policy one wait of its cap', () => {
+    expect(remainingBudgetMs(RETRY_V3, 0)).toBe(30_000);
+    expect(remainingBudgetMs(RETRY_V3, 28_000)).toBe(2_000);
+    expect(remainingBudgetMs(RETRY_V3, 99_000)).toBe(0);
+    expect(remainingBudgetMs(RETRY_LEGACY, 90_000)).toBe(45_000);
+  });
+
+  it('v3: a 37 s server delay is longer than the 30 s budget, so there is no retry at all', async () => {
+    const f = failing([quota(37_000)]);
+    const sleeps: number[] = [];
+    const err = await callWithRetry({ ...noWait, generate: f.generate, policy: RETRY_V3, sleep: async (ms) => void sleeps.push(ms) }).catch((e) => e);
+    expect(err).toBeInstanceOf(ModelCallError);
+    expect(err).toMatchObject({ reason: 'quota_exhausted', lastStatus: 429, lastCode: 'RESOURCE_EXHAUSTED', quota: { metric: FREE_TIER, server_delay_ms: 37_000, remaining_budget_ms: 30_000 } });
+    expect(f.calls()).toBe(1);
+    expect(sleeps).toEqual([]);
+    expect(err.message).toContain('37 s delay, longer than the remaining retry budget of 30 s');
+    expect(err.message).toContain(FREE_TIER);
+  });
+
+  it('legacy (v1/v2): waits out a 37 s hint, then stops at the ~1 hour one instead of three blind 45 s retries', async () => {
+    const f = failing([quota(37_000), quota(3_780_000)]);
+    const sleeps: number[] = [];
+    const err = await callWithRetry({ ...noWait, generate: f.generate, policy: RETRY_LEGACY, sleep: async (ms) => void sleeps.push(ms) }).catch((e) => e);
+    expect(err).toMatchObject({ reason: 'quota_exhausted', quota: { server_delay_ms: 3_780_000, remaining_budget_ms: 45_000 } });
+    expect(sleeps).toEqual([37_000]);
+    expect(f.calls()).toBe(2); // before: 4 calls and 37 s + 45 s + 45 s of waiting
+    expect(err.retries).toHaveLength(1);
+    expect(err.message).toContain('63 min');
+  });
+
+  it('a per-day quota stops at once even without a server delay', async () => {
+    const f = failing([quota(null, 'GenerateRequestsPerDayPerProjectPerModel-FreeTier')]);
+    const err = await callWithRetry({ ...noWait, generate: f.generate, policy: RETRY_V3 }).catch((e) => e);
+    expect(err).toMatchObject({ reason: 'quota_exhausted', quota: { id: 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', server_delay_ms: null } });
+    expect(err.message).toContain('per-day quota');
+    expect(f.calls()).toBe(1);
+  });
+
+  it('a short 429 hint is still an ordinary retry', async () => {
+    const f = flakyOnce(quota(4_000));
+    const { retries } = await callWithRetry({ ...noWait, generate: f.generate, policy: RETRY_V3 });
+    expect(retries[0]).toMatchObject({ status: 429, quota_metric: FREE_TIER, server_delay_ms: 4000 });
+    function flakyOnce(e: Error) {
+      let n = 0;
+      return { generate: async () => { if (n++ === 0) throw e; return 'ok'; } };
+    }
   });
 });

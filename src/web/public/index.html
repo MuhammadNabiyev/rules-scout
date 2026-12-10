@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rules Scout</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -13,6 +16,7 @@
   </header>
 
   <main>
+    <div class="field-sheet">
     <form id="scout-form" class="scout-form" novalidate>
       <div class="field">
         <label for="url">Challenge URL</label>
@@ -34,7 +38,7 @@
         <span>Demo: simulate a 403 on devpost.com sub-pages</span>
       </label>
 
-      <button type="submit" id="submit">Scout</button>
+      <button type="submit" id="submit">Scout the rules</button>
     </form>
 
     <p id="status" class="status" role="status" aria-live="polite"></p>
@@ -44,23 +48,27 @@
       <div id="verdict"></div>
       <p id="run-meta" class="run-meta"></p>
     </section>
+    </div>
 
+    <aside class="run-ledger" aria-label="Run comparison and history">
     <section aria-labelledby="compare-title">
       <h2 id="compare-title">v1 vs v2 vs v3</h2>
-      <p class="hint">Medians over all runs in <code>runs/</code>. Tokens are model input/output; cost is an estimate (see README).</p>
-      <div class="table-wrap">
+      <p class="hint">Naive → fixed → batched. Compare the work behind each verdict.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Agent version comparison">
         <table id="compare">
           <thead>
-            <tr><th scope="col">version</th><th scope="col">runs</th><th scope="col">verdicts</th><th scope="col">steps</th><th scope="col">tokens in</th><th scope="col">tokens out</th><th scope="col">latency</th><th scope="col">est. cost</th><th scope="col">tool errors</th><th scope="col">model retries</th></tr>
+            <tr><th scope="col">Version</th><th scope="col">Tokens<br>in</th><th scope="col">Model<br>calls</th><th scope="col">Latency</th><th scope="col">Est.<br>cost</th><th scope="col">Model<br>retries</th><th scope="col">Verified<br>fields</th><th scope="col">Failed</th></tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
+      <p class="hint compare-note">Medians use only runs that ended in a verdict; failed runs are counted in the last column, never averaged in. Verified fields out of 6. Shaded values are best in each column (ties included). Cost is an estimate; see README.</p>
     </section>
 
     <section aria-labelledby="history-title">
       <h2 id="history-title">Run history</h2>
-      <div class="table-wrap">
+      <p class="hint">Open a run to inspect its evidence and Sentry trace.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Saved run history">
         <table id="history">
           <thead>
             <tr><th scope="col">time</th><th scope="col">version</th><th scope="col">URL</th><th scope="col">outcome</th><th scope="col">steps</th><th scope="col">tokens in</th><th scope="col">tokens out</th><th scope="col">latency</th><th scope="col">est. cost</th><th scope="col">tool errors</th><th scope="col">trace</th><th scope="col"><span class="visually-hidden">open</span></th></tr>
@@ -70,6 +78,7 @@
       </div>
       <p id="history-empty" class="hint" hidden>No runs yet.</p>
     </section>
+    </aside>
   </main>
 
   <script type="module" src="/app.js"></script>

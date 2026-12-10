@@ -6,6 +6,14 @@ export function fmtUsd(v: number | null | undefined): string {
   return v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(3)}`;
 }
 
+/** coarse, for "the server asked for a 61 min delay" */
+export function fmtDuration(ms: number): string {
+  const s = Math.round(ms / 1000);
+  if (s < 120) return `${s} s`;
+  if (s < 7200) return `${Math.round(s / 60)} min`;
+  return `${(s / 3600).toFixed(1)} h`;
+}
+
 export function fmtMs(ms: number): string {
   return ms >= 10_000 ? `${(ms / 1000).toFixed(1)} s` : `${(ms / 1000).toFixed(2)} s`;
 }
@@ -79,7 +87,11 @@ export function renderRetries(r: RunSummary): string[] {
       const asked = x.server_delay_ms !== null ? `server asked ${fmtMs(x.server_delay_ms)}, ` : '';
       out.push(`Retry: step ${st.n} attempt ${x.attempt} after ${what}${quota}; ${asked}waited ${fmtMs(x.waited_ms)}`);
     }
-    if (st.failure) out.push(`Model call failed at step ${st.n}: ${st.failure.reason} (${st.failure.status ?? 'network'}${st.failure.code ? ` ${st.failure.code}` : ''})`);
+    if (st.failure && st.failure.reason !== 'quota_exhausted') out.push(`Model call failed at step ${st.n}: ${st.failure.reason} (${st.failure.status ?? 'network'}${st.failure.code ? ` ${st.failure.code}` : ''})`);
+  }
+  if (r.quota) {
+    const ask = r.quota.server_delay_ms !== null ? `the server asked for a ${fmtDuration(r.quota.server_delay_ms)} delay (retry budget left: ${fmtDuration(r.quota.remaining_budget_ms)})` : 'per-day quota';
+    out.push(`Quota exhausted at step ${r.quota.step}: ${r.quota.metric ?? 'unknown quota'}; ${ask}. Not retried. Wait for the quota to reset, or use another model (--model).`);
   }
   return out;
 }

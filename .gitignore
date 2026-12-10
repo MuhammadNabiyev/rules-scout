@@ -6,3 +6,9 @@ video-out
 runs/raw/
 *.log
 .DS_Store
+
+.claude/
+.ignore
+.mcp.json
+AGENTS.md
+.playwright-mcp/

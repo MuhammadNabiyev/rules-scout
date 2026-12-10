@@ -1,0 +1,132 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-065621-u6otc",
+  "started_at": "2026-12-10T06:56:21.751Z",
+  "finished_at": "2026-12-10T06:58:32.372Z",
+  "version": "v1",
+  "agent_name": "Rules Scout v1",
+  "model": "gemini-3.5-flash",
+  "url": "https://dev.to/challenges/sentry-2026-12-02",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-065621-u6otc",
+  "trace_id": "042ab975687945fdb98a6fa50f095a30",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/042ab975687945fdb98a6fa50f095a30/",
+  "outcome": "model_error",
+  "error": "model call failed after 3 retries: 429 RESOURCE_EXHAUSTED: You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, description: Generate content requests per day limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 1h1m29.437510946s.",
+  "latency_ms": 130621,
+  "totals": {
+    "steps": 2,
+    "tool_calls": 1,
+    "tool_errors": 0,
+    "tokens_in": 1559,
+    "tokens_out": 164,
+    "thinking_tokens": 128,
+    "cost_usd_estimate": 0.0038145,
+    "page_bytes_raw": 93464,
+    "tool_output_chars": 97498,
+    "model_retries": 3,
+    "retry_wait_ms": 127024,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 98779
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 1738,
+      "tokens_in": 1559,
+      "tokens_out": 164,
+      "thinking_tokens": 128,
+      "cost_usd": 0.0038145,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 292,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 128600,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "thinking_tokens": 0,
+      "cost_usd": 0,
+      "finish_reason": null,
+      "tool_calls": [],
+      "model_retries": 3,
+      "retries": [
+        {
+          "attempt": 1,
+          "status": 429,
+          "code": "RESOURCE_EXHAUSTED",
+          "quota_metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+          "server_delay_ms": 37000,
+          "wait_ms": 37000,
+          "waited_ms": 37012,
+          "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/g"
+        },
+        {
+          "attempt": 2,
+          "status": 429,
+          "code": "RESOURCE_EXHAUSTED",
+          "quota_metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+          "server_delay_ms": 3780000,
+          "wait_ms": 45000,
+          "waited_ms": 45008,
+          "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/g"
+        },
+        {
+          "attempt": 3,
+          "status": 429,
+          "code": "RESOURCE_EXHAUSTED",
+          "quota_metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+          "server_delay_ms": 3734000,
+          "wait_ms": 45000,
+          "waited_ms": 45004,
+          "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/g"
+        }
+      ],
+      "retry_wait_ms": 127024,
+      "context_chars": 98779,
+      "digested_turns": 0,
+      "failure": {
+        "reason": "retries_exhausted",
+        "status": 429,
+        "code": "RESOURCE_EXHAUSTED"
+      },
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://dev.to/challenges/sentry-2026-12-02"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 272,
+      "output_chars": 97498,
+      "raw_bytes": 93464,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": null,
+  "fault_injection": []
+}

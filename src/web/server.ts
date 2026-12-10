@@ -9,9 +9,9 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { RunSummary } from '../agent/run.ts';
 import { getModelName, isVersion, type Version } from '../config.ts';
-import { DEFAULT_RUNS_DIR, loadRuns } from '../runs.ts';
+import { DEFAULT_RUNS_DIR, failureReason, loadRuns } from '../runs.ts';
 
-export const PORT = 4317;
+export const PORT = Number(process.env.SCOUT_PORT) || 4317;
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const publicDir = resolve(here, 'public');
@@ -97,6 +97,7 @@ function compact(r: RunSummary & { file?: string }) {
     model: r.model,
     url: r.url,
     outcome: r.outcome,
+    failure_reason: failureReason(r),
     latency_ms: r.latency_ms,
     totals: r.totals,
     trace_id: r.trace_id,
@@ -116,7 +117,7 @@ const server = createServer(async (req, res) => {
 
     if (req.method === 'GET' && STATIC[path]) {
       const s = STATIC[path] as { file: string; type: string };
-      res.writeHead(200, { 'content-type': s.type, 'cache-control': 'no-store', 'content-security-policy': "default-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'" });
+      res.writeHead(200, { 'content-type': s.type, 'cache-control': 'no-store', 'content-security-policy': "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; frame-ancestors 'none'" });
       res.end(await readFile(resolve(publicDir, s.file)));
       return;
     }
