@@ -1,0 +1,148 @@
+{
+  "schema": "rules-scout.eval/1",
+  "version": "v3",
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T07:15:02.690Z",
+  "fault_injection": [],
+  "fields": [
+    "eligible_country",
+    "solo_allowed",
+    "students_only",
+    "cash_prize_kind",
+    "cash_prize_total_usd",
+    "deadline_date"
+  ],
+  "stopped": {
+    "case_id": "devpost-cloud9",
+    "not_run": [
+      "devpost-cognizant",
+      "devpost-codegeist"
+    ],
+    "quota": {
+      "metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+      "id": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+      "server_delay_ms": 59000,
+      "remaining_budget_ms": 30000,
+      "step": 3,
+      "code": "RESOURCE_EXHAUSTED"
+    }
+  },
+  "rows": [
+    {
+      "case_id": "dev-sentry",
+      "url": "https://dev.to/challenges/sentry-2026-12-02",
+      "verified": true,
+      "run_file": "runs\\20261210-071403-717-v3.json",
+      "trace_id": "fa6a5723eea54b4782a83ad5fd70b64b",
+      "outcome": "verdict",
+      "fields": {
+        "eligible_country": "n/a",
+        "solo_allowed": "correct",
+        "students_only": "n/a",
+        "cash_prize_kind": "correct",
+        "cash_prize_total_usd": "correct",
+        "deadline_date": "correct"
+      },
+      "counts": {
+        "correct": 4,
+        "unknown": 0,
+        "wrong": 0,
+        "graded": 4
+      },
+      "tokens_in": 22130,
+      "tokens_out": 1046,
+      "latency_ms": 6326,
+      "cost_usd_estimate": 0.009253999999999998,
+      "tool_errors": 0,
+      "tool_calls": 6,
+      "steps": 5
+    },
+    {
+      "case_id": "dev-presage",
+      "url": "https://dev.to/challenges/presage-2026-12-09",
+      "verified": true,
+      "run_file": "runs\\20261210-071415-056-v3.json",
+      "trace_id": "f245cfd065fa4f988bd45edf9ec18050",
+      "outcome": "verdict",
+      "fields": {
+        "eligible_country": "n/a",
+        "solo_allowed": "n/a",
+        "students_only": "n/a",
+        "cash_prize_kind": "unknown",
+        "cash_prize_total_usd": "unknown",
+        "deadline_date": "n/a"
+      },
+      "counts": {
+        "correct": 0,
+        "unknown": 2,
+        "wrong": 0,
+        "graded": 2
+      },
+      "tokens_in": 26030,
+      "tokens_out": 973,
+      "latency_ms": 11328,
+      "cost_usd_estimate": 0.0102415,
+      "tool_errors": 0,
+      "tool_calls": 6,
+      "steps": 6
+    },
+    {
+      "case_id": "devpost-zyrelyx",
+      "url": "https://zyrelyx-global-ai-hackathon.devpost.com/",
+      "verified": false,
+      "run_file": "runs\\20261210-071431-400-v3.json",
+      "trace_id": "f64db97840674cbaa6a1ebedd2685bc7",
+      "outcome": "verdict",
+      "fields": {
+        "eligible_country": "n/a",
+        "solo_allowed": "n/a",
+        "students_only": "n/a",
+        "cash_prize_kind": "n/a",
+        "cash_prize_total_usd": "n/a",
+        "deadline_date": "n/a"
+      },
+      "counts": {
+        "correct": 0,
+        "unknown": 0,
+        "wrong": 0,
+        "graded": 0
+      },
+      "tokens_in": 8504,
+      "tokens_out": 639,
+      "latency_ms": 4409,
+      "cost_usd_estimate": 0.0041487,
+      "tool_errors": 1,
+      "tool_calls": 3,
+      "steps": 3
+    },
+    {
+      "case_id": "devpost-cloud9",
+      "url": "https://cloud9.devpost.com/",
+      "verified": false,
+      "run_file": "runs\\20261210-071440-814-v3.json",
+      "trace_id": "c3f0a4edfebf4747b5e3b2fec7ee70b3",
+      "outcome": "quota_exhausted",
+      "fields": {
+        "eligible_country": "n/a",
+        "solo_allowed": "n/a",
+        "students_only": "n/a",
+        "cash_prize_kind": "n/a",
+        "cash_prize_total_usd": "n/a",
+        "deadline_date": "n/a"
+      },
+      "counts": {
+        "correct": 0,
+        "unknown": 0,
+        "wrong": 0,
+        "graded": 0
+      },
+      "tokens_in": 5283,
+      "tokens_out": 57,
+      "latency_ms": 21818,
+      "cost_usd_estimate": 0.0017274,
+      "tool_errors": 1,
+      "tool_calls": 2,
+      "steps": 3
+    }
+  ]
+}

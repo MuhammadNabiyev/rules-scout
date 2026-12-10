@@ -1,0 +1,407 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-071415-806fd",
+  "started_at": "2026-12-10T07:14:15.056Z",
+  "finished_at": "2026-12-10T07:14:26.384Z",
+  "version": "v3",
+  "agent_name": "Rules Scout v3",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://dev.to/challenges/presage-2026-12-09",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-071415-806fd",
+  "trace_id": "f245cfd065fa4f988bd45edf9ec18050",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/f245cfd065fa4f988bd45edf9ec18050/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 11328,
+  "totals": {
+    "steps": 6,
+    "tool_calls": 6,
+    "tool_errors": 0,
+    "tokens_in": 26030,
+    "tokens_out": 973,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.0102415,
+    "page_bytes_raw": 200173,
+    "tool_output_chars": 23926,
+    "model_retries": 1,
+    "retry_wait_ms": 796,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 13525
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 906,
+      "tokens_in": 2467,
+      "tokens_out": 36,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0008301000000000001,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_pages"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 359,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 856,
+      "tokens_in": 5222,
+      "tokens_out": 57,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0017090999999999999,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_pages"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 6515,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 956,
+      "tokens_in": 3103,
+      "tokens_out": 120,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0012309,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "extract_sections"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 3155,
+      "digested_turns": 1,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 4,
+      "latency_ms": 3059,
+      "tokens_in": 5020,
+      "tokens_out": 47,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0016235,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "extract_sections"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 11177,
+      "digested_turns": 2,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 5,
+      "latency_ms": 727,
+      "tokens_in": 5042,
+      "tokens_out": 39,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0016101,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "extract_sections"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 12839,
+      "digested_turns": 3,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 6,
+      "latency_ms": 4186,
+      "tokens_in": 5176,
+      "tokens_out": 674,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0032378000000000003,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 1,
+      "retries": [
+        {
+          "attempt": 1,
+          "status": 503,
+          "code": "UNAVAILABLE",
+          "quota_metric": null,
+          "quota_id": null,
+          "server_delay_ms": null,
+          "wait_ms": 791,
+          "waited_ms": 796,
+          "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+        }
+      ],
+      "retry_wait_ms": 796,
+      "context_chars": 13525,
+      "digested_turns": 4,
+      "failure": null,
+      "forced_finish": true
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "fetch_pages",
+      "args": {
+        "urls": [
+          "https://dev.to/challenges/presage-2026-12-09"
+        ]
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 292,
+      "output_chars": 5371,
+      "raw_bytes": 99451,
+      "fault_injected": false,
+      "batch_size": 1,
+      "batch_failed": 0
+    },
+    {
+      "step": 2,
+      "name": "fetch_pages",
+      "args": {
+        "urls": [
+          "https://dev.to/page/official-hackathon-rules",
+          "https://dev.to/page/presage-2026-12-09-contest-rules"
+        ]
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 327,
+      "output_chars": 1133,
+      "raw_bytes": 100722,
+      "fault_injected": false,
+      "batch_size": 2,
+      "batch_failed": 0
+    },
+    {
+      "step": 3,
+      "name": "extract_sections",
+      "args": {
+        "page_ids": [
+          "p1",
+          "p2",
+          "p3"
+        ],
+        "keywords": [
+          "eligib",
+          "country",
+          "resident",
+          "student",
+          "team",
+          "individual",
+          "solo",
+          "prize",
+          "cash",
+          "$",
+          "deadline",
+          "due",
+          "timezone",
+          "submission",
+          "requirements",
+          "rules",
+          "fee",
+          "intellectual property",
+          "license",
+          "Azerbaijan",
+          "age"
+        ]
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 4,
+      "output_chars": 7966,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 4,
+      "name": "extract_sections",
+      "args": {
+        "keywords": [
+          "eligib",
+          "country",
+          "resident",
+          "void",
+          "prohibited",
+          "age"
+        ],
+        "page_ids": [
+          "p3"
+        ]
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 0,
+      "output_chars": 5413,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 5,
+      "name": "extract_sections",
+      "args": {
+        "page_ids": [
+          "p3"
+        ],
+        "keywords": [
+          "Afghanistan",
+          "Belarus",
+          "eligibility",
+          "open to"
+        ]
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 1,
+      "output_chars": 4022,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 6,
+      "name": "finish",
+      "args": {
+        "what_to_submit": {
+          "items": [
+            "An app built with the Presage SmartSpectra SDK that responds to real-time human signals captured through a camera"
+          ],
+          "source_url": "https://dev.to/challenges/presage-2026-12-09",
+          "evidence_quote": "Build an app with the Presage SmartSpectra SDK that responds to real-time human signals captured through a camera, such as pulse, breathin"
+        },
+        "summary": "The Presage SmartSpectra SDK Challenge: Round Two allows solo individual entries from 18+ participants in eligible countries (Azerbaijan is not excluded) who are not required to be students.",
+        "cash_prize": {
+          "kind": "unknown",
+          "source_url": "https://dev.to/challenges/presage-2026-12-09",
+          "evidence_quote": "The Presage SmartSpectra SDK Challenge: Round Two runs December 9 to December 27. Build an app with the Presage SmartSpectra SDK that responds to real-time human signals captured through a camera, such as pulse, breathin"
+        },
+        "red_flags": [],
+        "students_only": {
+          "value": "no",
+          "evidence_quote": "ELIGIBILITY. The Contest is a skill-based contest open to individuals who are not residents of the following jurisdictions: Afghanistan, Belarus, Central African Republic, Cuba, Equatorial Guinea, Iran, Iraq, Kosovo, Libya, Myanmar (Burma), North Korea, Russia, South Sudan, Sudan, Syria, Tanzania, Venezuela, Yemen and are at least age eighteen (18) or older or are the legal age of majority in the juri",
+          "source_url": "https://dev.to/page/official-hackathon-rules"
+        },
+        "deadline": {
+          "evidence_quote": "The Presage SmartSpectra SDK Challenge: Round Two runs December 9 to December 27. Build an app with the Presage SmartSpectra SDK that responds to real-time human signals captured through a camera, such as pulse, breathin",
+          "source_url": "https://dev.to/challenges/presage-2026-12-09"
+        },
+        "solo_allowed": {
+          "value": "yes",
+          "source_url": "https://dev.to/page/presage-2026-12-09-contest-rules",
+          "evidence_quote": "Eligibility: Participants must be 18 years of age or older. Team submissions are not allowed; each Entry must be submitted by a single individual."
+        },
+        "eligible_country": {
+          "source_url": "https://dev.to/page/official-hackathon-rules",
+          "value": "yes",
+          "evidence_quote": "ELIGIBILITY. The Contest is a skill-based contest open to individuals who are not residents of the following jurisdictions: Afghanistan, Belarus, Central African Republic, Cuba, Equatorial Guinea, Iran, Iraq, Kosovo, Libya, Myanmar (Burma), North Korea, Russia, South Sudan, Sudan, Syria, Tanzania, Venezuela, Yemen and are at least age eighteen (18) or older or are the legal age of majority in the juri"
+        }
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 0,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "yes",
+      "status": "verified",
+      "evidence": {
+        "quote": "ELIGIBILITY. The Contest is a skill-based contest open to individuals who are not residents of the following jurisdictions: Afghanistan, Belarus, Central African Republic, Cuba, Equatorial Guinea, Iran, Iraq, Kosovo, Libya, Myanmar (Burma), North Korea, Russia, South Sudan, Sudan, Syria, Tanzania, Venezuela, Yemen and are at least age eighteen (18) or older or are the legal age of majority in the juri",
+        "source_url": "https://dev.to/page/official-hackathon-rules"
+      }
+    },
+    "solo_allowed": {
+      "value": "yes",
+      "status": "verified",
+      "evidence": {
+        "quote": "Eligibility: Participants must be 18 years of age or older. Team submissions are not allowed; each Entry must be submitted by a single individual.",
+        "source_url": "https://dev.to/page/presage-2026-12-09-contest-rules"
+      }
+    },
+    "students_only": {
+      "value": "no",
+      "status": "verified",
+      "evidence": {
+        "quote": "ELIGIBILITY. The Contest is a skill-based contest open to individuals who are not residents of the following jurisdictions: Afghanistan, Belarus, Central African Republic, Cuba, Equatorial Guinea, Iran, Iraq, Kosovo, Libya, Myanmar (Burma), North Korea, Russia, South Sudan, Sudan, Syria, Tanzania, Venezuela, Yemen and are at least age eighteen (18) or older or are the legal age of majority in the juri",
+        "source_url": "https://dev.to/page/official-hackathon-rules"
+      }
+    },
+    "cash_prize": {
+      "kind": "unknown",
+      "total_usd": null,
+      "amounts_text": null,
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "deadline": {
+      "date": null,
+      "time": null,
+      "timezone": null,
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "what_to_submit": {
+      "items": [
+        "An app built with the Presage SmartSpectra SDK that responds to real-time human signals captured through a camera"
+      ],
+      "status": "verified",
+      "evidence": {
+        "quote": "Build an app with the Presage SmartSpectra SDK that responds to real-time human signals captured through a camera, such as pulse, breathin",
+        "source_url": "https://dev.to/challenges/presage-2026-12-09"
+      }
+    },
+    "red_flags": [],
+    "summary": "The Presage SmartSpectra SDK Challenge: Round Two allows solo individual entries from 18+ participants in eligible countries (Azerbaijan is not excluded) who are not required to be students.",
+    "validation": {
+      "mode": "enforced",
+      "forced_unverified": []
+    }
+  },
+  "fault_injection": [],
+  "quota": null
+}

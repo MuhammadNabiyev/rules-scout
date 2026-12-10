@@ -129,14 +129,15 @@ describe('extract_sections (v3: many pages, many keywords, one call)', () => {
     expect(await extractSectionsV3Exec({ page_ids: ['p7'], keywords: ['x'] }, ctx)).toMatchObject({ ok: false, errorType: 'unknown_page_id' });
   });
 
-  it('gives the history a digest made of the matching lines, cut at 220 characters', async () => {
-    const long = `<html><body><p>${'The prize pool is large. '.repeat(40)}</p><p>Unrelated paragraph.</p></body></html>`;
+  it('gives the history a digest of key lines (hit line plus the line after it), cut at 260 characters', async () => {
+    const long = `<html><body><p>${'The prize pool is large. '.repeat(40)}</p><h2>Top Prize</h2><p>Four winners: $300 USD each</p><p>Unrelated paragraph.</p></body></html>`;
     const ctx = makeCtx('v3', fakeHttp({ [A]: { body: long } }));
     await fetchPagesExec({ urls: [A] }, ctx);
     const out = await extractSectionsV3Exec({ keywords: ['prize'] }, ctx);
-    const digest = out.digest as { results: Array<{ hit_lines: string[] }> };
+    const digest = out.digest as { results: Array<{ page_id: string; hit_lines: string[] }> };
     expect(digest.results[0]?.hit_lines.length).toBeGreaterThan(0);
-    for (const l of digest.results[0]!.hit_lines) expect(l.length).toBeLessThanOrEqual(220);
+    for (const l of digest.results[0]!.hit_lines) expect(l.length).toBeLessThanOrEqual(260);
+    expect(digest.results[0]!.hit_lines).toContain('Top Prize / Four winners: $300 USD each'); // the value sits on the line AFTER the heading
     expect(JSON.stringify(out.digest).length).toBeLessThan(JSON.stringify(out.output).length);
   });
 });

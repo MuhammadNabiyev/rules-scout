@@ -1,0 +1,223 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-071643-g0js1",
+  "started_at": "2026-12-10T07:16:43.227Z",
+  "finished_at": "2026-12-10T07:16:45.848Z",
+  "version": "v1",
+  "agent_name": "Rules Scout v1",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://cognizant-agenticweb.devpost.com/",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-071643-g0js1",
+  "trace_id": "bafede8b582749a39471edea2fc11d0a",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/bafede8b582749a39471edea2fc11d0a/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 2621,
+  "totals": {
+    "steps": 3,
+    "tool_calls": 3,
+    "tool_errors": 1,
+    "tokens_in": 7759,
+    "tokens_out": 171,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.0027551999999999997,
+    "page_bytes_raw": 5489,
+    "tool_output_chars": 5809,
+    "model_retries": 0,
+    "retry_wait_ms": 0,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 7124
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 778,
+      "tokens_in": 1553,
+      "tokens_out": 23,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0005233999999999999,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "devpost_listing"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 290,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 544,
+      "tokens_in": 1647,
+      "tokens_out": 30,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0005690999999999999,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 984,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 931,
+      "tokens_in": 4559,
+      "tokens_out": 118,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0016627,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 7124,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "devpost_listing",
+      "args": {
+        "query": "cognizant-agenticweb"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 294,
+      "output_chars": 174,
+      "raw_bytes": 69,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 2,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://cognizant-agenticweb.devpost.com/"
+      },
+      "ok": false,
+      "error_type": "http_403",
+      "http_status": 403,
+      "latency_ms": 69,
+      "output_chars": 5614,
+      "raw_bytes": 5420,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 3,
+      "name": "finish",
+      "args": {
+        "what_to_submit": {
+          "items": []
+        },
+        "eligible_country": {
+          "value": "unknown"
+        },
+        "deadline": {},
+        "cash_prize": {
+          "kind": "unknown"
+        },
+        "summary": "The hackathon page is protected by Cloudflare anti-bot verification, preventing automated extraction of rules, prizes, deadlines, and requirements.",
+        "red_flags": [
+          {
+            "flag": "Cloudflare protection prevents accessing the rules or contest details directly via scraping tools."
+          }
+        ],
+        "students_only": {
+          "value": "unknown"
+        },
+        "solo_allowed": {
+          "value": "unknown"
+        }
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 1,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "unknown",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "solo_allowed": {
+      "value": "unknown",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "students_only": {
+      "value": "unknown",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "cash_prize": {
+      "kind": "unknown",
+      "total_usd": null,
+      "amounts_text": null,
+      "status": "unchecked",
+      "evidence": null
+    },
+    "deadline": {
+      "date": null,
+      "time": null,
+      "timezone": null,
+      "status": "unchecked",
+      "evidence": null
+    },
+    "what_to_submit": {
+      "items": [],
+      "status": "unchecked",
+      "evidence": null
+    },
+    "red_flags": [
+      {
+        "flag": "Cloudflare protection prevents accessing the rules or contest details directly via scraping tools.",
+        "status": "unchecked",
+        "evidence": null
+      }
+    ],
+    "summary": "The hackathon page is protected by Cloudflare anti-bot verification, preventing automated extraction of rules, prizes, deadlines, and requirements.",
+    "validation": {
+      "mode": "none",
+      "forced_unverified": [],
+      "audit": {
+        "claims_with_quote": 0,
+        "quotes_found": 0
+      }
+    }
+  },
+  "fault_injection": [],
+  "quota": null
+}

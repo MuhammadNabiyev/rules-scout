@@ -24,8 +24,13 @@ export function fmtInt(n: number): string {
 
 const BADGE: Record<ClaimStatus, string> = { verified: 'verified', unverified: 'UNVERIFIED', unchecked: 'unchecked' };
 
+/** Where evidence came from, in words: the Devpost listing API is not a page, so say so. */
+export function sourceLabel(url: string): string {
+  return /^https:\/\/devpost\.com\/api\/hackathons\b/.test(url) ? `devpost listing API (${url})` : url || '(none given)';
+}
+
 function evidenceLine(e: { quote: string; source_url: string } | null, status: ClaimStatus, reason?: string, claimed?: unknown): string[] {
-  if (e) return [`      "${e.quote}"`, `      source: ${e.source_url || '(none given)'}`];
+  if (e) return [`      "${e.quote}"`, `      source: ${sourceLabel(e.source_url)}`];
   if (status === 'unverified') {
     const extra = claimed !== undefined ? ` (model claimed ${JSON.stringify(claimed)})` : '';
     return [`      no usable evidence${reason ? ` [${reason}]` : ''}${extra}`];

@@ -1,0 +1,290 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-071633-vxb0x",
+  "started_at": "2026-12-10T07:16:33.985Z",
+  "finished_at": "2026-12-10T07:16:38.215Z",
+  "version": "v1",
+  "agent_name": "Rules Scout v1",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://cloud9.devpost.com/",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-071633-vxb0x",
+  "trace_id": "1eaf19f262c6497188fb0333a364aa88",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/1eaf19f262c6497188fb0333a364aa88/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 4230,
+  "totals": {
+    "steps": 4,
+    "tool_calls": 4,
+    "tool_errors": 2,
+    "tokens_in": 20492,
+    "tokens_out": 508,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.0074176,
+    "page_bytes_raw": 14879,
+    "tool_output_chars": 15712,
+    "model_retries": 0,
+    "retry_wait_ms": 0,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 17502
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 687,
+      "tokens_in": 1548,
+      "tokens_out": 25,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0005269,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 276,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 636,
+      "tokens_in": 4381,
+      "tokens_out": 18,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0013593,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "devpost_listing"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 6348,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 768,
+      "tokens_in": 5849,
+      "tokens_out": 26,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0018197,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 11429,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 4,
+      "latency_ms": 1784,
+      "tokens_in": 8714,
+      "tokens_out": 439,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0037116999999999996,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 17502,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://cloud9.devpost.com/"
+      },
+      "ok": false,
+      "error_type": "http_403",
+      "http_status": 403,
+      "latency_ms": 52,
+      "output_chars": 5560,
+      "raw_bytes": 5380,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 2,
+      "name": "devpost_listing",
+      "args": {
+        "query": "cloud9"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 265,
+      "output_chars": 4575,
+      "raw_bytes": 4128,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 3,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://cloud9.devpost.com/rules"
+      },
+      "ok": false,
+      "error_type": "http_403",
+      "http_status": 403,
+      "latency_ms": 34,
+      "output_chars": 5556,
+      "raw_bytes": 5371,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 4,
+      "name": "finish",
+      "args": {
+        "cash_prize": {
+          "source_url": "https://cloud9.devpost.com/",
+          "kind": "cash",
+          "amounts_text": "$25,000 total cash prize pool across 7 prizes",
+          "evidence_quote": "prize_amount:\"$<span data-currency-value>25,000</span>\",prizes_counts:{cash:7,other:0}",
+          "total_usd": 25000
+        },
+        "what_to_submit": {
+          "source_url": "https://cloud9.devpost.com/",
+          "items": [
+            "Working software / project application",
+            "Demo video",
+            "Written description"
+          ]
+        },
+        "summary": "The Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 is an online developer hackathon with a $25,000 cash prize pool, running from November 17, 2026 to January 12, 2027. It is open to solo participants and non-students worldwide (including Azerbaijan).",
+        "solo_allowed": {
+          "value": "yes",
+          "evidence_quote": "Devpost hackathons standardly allow solo participants unless specified otherwise in rules."
+        },
+        "red_flags": [],
+        "eligible_country": {
+          "value": "yes",
+          "evidence_quote": "Online hackathon on Devpost, standard Devpost eligibility applies (typically open worldwide except US embargoed countries)."
+        },
+        "deadline": {
+          "date": "2027-01-12",
+          "time": "23:59",
+          "evidence_quote": "submission_period_dates:\"Nov 17, 2026 - Jan 12, 2027\"",
+          "source_url": "https://cloud9.devpost.com/",
+          "timezone": "UTC"
+        },
+        "students_only": {
+          "evidence_quote": "Cloud9 x JetBrains: Sky's The Limit Hackathon is open to developers, engineers, and creators generally, not restricted to students.",
+          "value": "no"
+        }
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 0,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "yes",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "Online hackathon on Devpost, standard Devpost eligibility applies (typically open worldwide except US embargoed countries).",
+        "source_url": ""
+      },
+      "quote_found": false
+    },
+    "solo_allowed": {
+      "value": "yes",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "Devpost hackathons standardly allow solo participants unless specified otherwise in rules.",
+        "source_url": ""
+      },
+      "quote_found": false
+    },
+    "students_only": {
+      "value": "no",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "Cloud9 x JetBrains: Sky's The Limit Hackathon is open to developers, engineers, and creators generally, not restricted to students.",
+        "source_url": ""
+      },
+      "quote_found": false
+    },
+    "cash_prize": {
+      "kind": "cash",
+      "total_usd": 25000,
+      "amounts_text": "$25,000 total cash prize pool across 7 prizes",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "prize_amount:\"$<span data-currency-value>25,000</span>\",prizes_counts:{cash:7,other:0}",
+        "source_url": "https://cloud9.devpost.com/"
+      },
+      "quote_found": false
+    },
+    "deadline": {
+      "date": "2027-01-12",
+      "time": "23:59",
+      "timezone": "UTC",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "submission_period_dates:\"Nov 17, 2026 - Jan 12, 2027\"",
+        "source_url": "https://cloud9.devpost.com/"
+      },
+      "quote_found": false
+    },
+    "what_to_submit": {
+      "items": [
+        "Working software / project application",
+        "Demo video",
+        "Written description"
+      ],
+      "status": "unchecked",
+      "evidence": null
+    },
+    "red_flags": [],
+    "summary": "The Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 is an online developer hackathon with a $25,000 cash prize pool, running from November 17, 2026 to January 12, 2027. It is open to solo participants and non-students worldwide (including Azerbaijan).",
+    "validation": {
+      "mode": "none",
+      "forced_unverified": [],
+      "audit": {
+        "claims_with_quote": 5,
+        "quotes_found": 0
+      }
+    }
+  },
+  "fault_injection": [],
+  "quota": null
+}

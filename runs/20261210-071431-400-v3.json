@@ -1,0 +1,266 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-071431-gw4kn",
+  "started_at": "2026-12-10T07:14:31.400Z",
+  "finished_at": "2026-12-10T07:14:35.810Z",
+  "version": "v3",
+  "agent_name": "Rules Scout v3",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://zyrelyx-global-ai-hackathon.devpost.com/",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-071431-gw4kn",
+  "trace_id": "f64db97840674cbaa6a1ebedd2685bc7",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/f64db97840674cbaa6a1ebedd2685bc7/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 4409,
+  "totals": {
+    "steps": 3,
+    "tool_calls": 3,
+    "tool_errors": 1,
+    "tokens_in": 8504,
+    "tokens_out": 639,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.0041487,
+    "page_bytes_raw": 12032,
+    "tool_output_chars": 1623,
+    "model_retries": 0,
+    "retry_wait_ms": 0,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 3327
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 872,
+      "tokens_in": 2465,
+      "tokens_out": 57,
+      "thinking_tokens": 0,
+      "cost_usd": 0.000882,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_pages"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 363,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 603,
+      "tokens_in": 2884,
+      "tokens_out": 24,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0009251999999999999,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "devpost_listing"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 2144,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 1875,
+      "tokens_in": 3155,
+      "tokens_out": 558,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0023415,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 3327,
+      "digested_turns": 1,
+      "failure": null,
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "fetch_pages",
+      "args": {
+        "urls": [
+          "https://zyrelyx-global-ai-hackathon.devpost.com/",
+          "https://zyrelyx-global-ai-hackathon.devpost.com//rules"
+        ]
+      },
+      "ok": false,
+      "error_type": "blocked",
+      "http_status": 403,
+      "latency_ms": 329,
+      "output_chars": 946,
+      "raw_bytes": 10885,
+      "fault_injected": false,
+      "batch_size": 2,
+      "batch_failed": 2
+    },
+    {
+      "step": 2,
+      "name": "devpost_listing",
+      "args": {
+        "query": "zyrelyx global ai hackathon"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 726,
+      "output_chars": 656,
+      "raw_bytes": 1147,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 3,
+      "name": "finish",
+      "args": {
+        "students_only": {
+          "value": "unknown",
+          "source_url": "https://zyrelyx-global-ai-hackathon.devpost.com/",
+          "evidence_quote": "The server refused the request (HTTP 403)."
+        },
+        "red_flags": [
+          {
+            "flag": "Devpost event pages are blocked (403 Forbidden), preventing full verification of eligibility, rules, solo participation, and submission requirements.",
+            "evidence_quote": "The server refused the request (HTTP 403).",
+            "source_url": "https://zyrelyx-global-ai-hackathon.devpost.com/"
+          }
+        ],
+        "what_to_submit": {
+          "source_url": "https://zyrelyx-global-ai-hackathon.devpost.com/",
+          "items": [
+            "unknown"
+          ],
+          "evidence_quote": "The server refused the request (HTTP 403)."
+        },
+        "solo_allowed": {
+          "source_url": "https://zyrelyx-global-ai-hackathon.devpost.com/",
+          "value": "unknown",
+          "evidence_quote": "The server refused the request (HTTP 403)."
+        },
+        "eligible_country": {
+          "source_url": "https://zyrelyx-global-ai-hackathon.devpost.com/",
+          "value": "unknown",
+          "evidence_quote": "The server refused the request (HTTP 403)."
+        },
+        "deadline": {
+          "source_url": "https://devpost.com/api/hackathons?search=zyrelyx%20global%20ai%20hackathon",
+          "evidence_quote": "submission_period: \"Dec 01 - 31, 2026\"",
+          "date": "2026-12-31"
+        },
+        "summary": "The Zyrelyx Global AI Hackathon offers $15,000 in cash prizes and ends on December 31, 2026. However, the event pages on Devpost are blocked (HTTP 403), so specific rules regarding eligibility, solo participation, and submission requirements could not be verified.",
+        "cash_prize": {
+          "kind": "cash",
+          "total_usd": 15000,
+          "source_url": "https://devpost.com/api/hackathons?search=zyrelyx%20global%20ai%20hackathon",
+          "evidence_quote": "prize_amount: \"$15,000\"",
+          "amounts_text": "$15,000"
+        }
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 1,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "solo_allowed": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "students_only": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "cash_prize": {
+      "kind": "unknown",
+      "total_usd": null,
+      "amounts_text": null,
+      "status": "unverified",
+      "evidence": null,
+      "reason": "quote_not_found",
+      "claimed": {
+        "kind": "cash",
+        "total_usd": 15000
+      }
+    },
+    "deadline": {
+      "date": null,
+      "time": null,
+      "timezone": null,
+      "status": "unverified",
+      "evidence": null,
+      "reason": "quote_not_found",
+      "claimed": {
+        "date": "2026-12-31",
+        "time": null,
+        "timezone": null
+      }
+    },
+    "what_to_submit": {
+      "items": [],
+      "status": "unverified",
+      "evidence": null,
+      "reason": "quote_not_found",
+      "claimed": [
+        "unknown"
+      ]
+    },
+    "red_flags": [
+      {
+        "flag": "Devpost event pages are blocked (403 Forbidden), preventing full verification of eligibility, rules, solo participation, and submission requirements.",
+        "status": "unverified",
+        "evidence": null,
+        "reason": "quote_not_found"
+      }
+    ],
+    "summary": "The Zyrelyx Global AI Hackathon offers $15,000 in cash prizes and ends on December 31, 2026. However, the event pages on Devpost are blocked (HTTP 403), so specific rules regarding eligibility, solo participation, and submission requirements could not be verified.",
+    "validation": {
+      "mode": "enforced",
+      "forced_unverified": [
+        "cash_prize",
+        "deadline",
+        "what_to_submit",
+        "red_flags[0]"
+      ]
+    }
+  },
+  "fault_injection": [],
+  "quota": null
+}

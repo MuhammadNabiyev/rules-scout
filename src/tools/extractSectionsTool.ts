@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { extractSections } from '../sections.ts';
+import { extractAcross, extractSections, type PageText } from '../sections.ts';
 import type { Tool, ToolContext, ToolOutcome } from './types.ts';
 
 const Args = z.object({
@@ -59,9 +59,8 @@ const ArgsV3 = z.object({
   keywords: z.union([z.array(z.string()), z.string()]),
 });
 
-const TOTAL_CHARS_V3 = 7000;
-const DIGEST_LINES_PER_PAGE = 6;
-const DIGEST_LINE_CHARS = 220;
+/** one budget for all pages of one call (v2: 6,000 for its single page) */
+const TOTAL_CHARS_V3 = 8000;
 
 export async function extractSectionsV3Exec(args: Record<string, unknown>, ctx: ToolContext): Promise<ToolOutcome> {
   const parsed = ArgsV3.safeParse(args);
@@ -80,30 +79,26 @@ export async function extractSectionsV3Exec(args: Record<string, unknown>, ctx: 
     return { ok: false, errorType: 'no_pages', output: { error: { type: 'no_pages', message: 'No page is cached yet. Call fetch_pages first.' } } };
   }
 
-  const perPage = Math.max(2000, Math.floor(TOTAL_CHARS_V3 / ids.length));
-  const results: Array<Record<string, unknown>> = [];
-  const digestPages: Array<Record<string, unknown>> = [];
+  const known: PageText[] = [];
   const errors: Array<Record<string, unknown>> = [];
   for (const id of ids) {
     const page = ctx.pages.get(id);
-    if (!page) {
-      errors.push({ page_id: id, type: 'unknown_page_id', known_page_ids: ctx.pages.ids() });
-      continue;
-    }
-    const { hit_lines, ...res } = extractSections(page.text, keywords, { maxChars: perPage, includeHitLines: true });
-    results.push({ page_id: page.id, source_url: page.url, title: page.title, ...res });
-    // digest: the lines that carry the keywords (most keywords first), cut at 220 chars; quotable verbatim
-    const ranked = [...(hit_lines ?? [])].sort((a, b) => b.matched.length - a.matched.length || a.line_no - b.line_no).slice(0, DIGEST_LINES_PER_PAGE);
-    ranked.sort((a, b) => a.line_no - b.line_no);
-    digestPages.push({ page_id: page.id, source_url: page.url, hit_lines: ranked.map((h) => h.text.slice(0, DIGEST_LINE_CHARS)) });
+    if (page) known.push({ id: page.id, text: page.text });
+    else errors.push({ page_id: id, type: 'unknown_page_id', known_page_ids: ctx.pages.ids() });
   }
-  if (results.length === 0) {
+  if (known.length === 0) {
     return { ok: false, errorType: 'unknown_page_id', output: { error: { type: 'unknown_page_id', message: 'None of the page_ids is cached.', errors } } };
   }
-  const empty = results.every((r) => (r.sections as unknown[]).length === 0);
+  const across = extractAcross(known, keywords, { maxChars: TOTAL_CHARS_V3 });
+  const results = across.pages.map((p) => {
+    const page = ctx.pages.get(p.id)!;
+    const { id: _id, ...rest } = p;
+    return { page_id: p.id, source_url: page.url, title: page.title, ...rest };
+  });
+  const empty = results.every((r) => r.sections.length === 0);
   return {
     ok: true,
-    ...(errors.length ? { batch: { size: ids.length, failed: errors.length, errorTypes: errors.map((e) => String(e.type)) } } : {}),
+    ...(errors.length ? { batch: { size: ids.length, failed: errors.length, errorTypes: errors.map((x) => String(x.type)) } } : {}),
     output: {
       results,
       ...(errors.length ? { errors } : {}),
@@ -111,8 +106,8 @@ export async function extractSectionsV3Exec(args: Record<string, unknown>, ctx: 
     },
     digest: {
       digest: true,
-      note: 'earlier extract_sections result, reduced to the matching lines (quote from them verbatim, or call extract_sections again for more context)',
-      results: digestPages,
+      note: 'earlier extract_sections result, reduced to its key lines (heading / next line, quotable verbatim); call extract_sections again for more context',
+      results: across.digest.map((d) => ({ page_id: d.page_id, source_url: ctx.pages.get(d.page_id)?.url, hit_lines: d.lines })),
     },
   };
 }

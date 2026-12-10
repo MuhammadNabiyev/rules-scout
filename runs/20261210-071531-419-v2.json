@@ -1,0 +1,181 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-071531-eqll7",
+  "started_at": "2026-12-10T07:15:31.419Z",
+  "finished_at": "2026-12-10T07:16:01.927Z",
+  "version": "v2",
+  "agent_name": "Rules Scout v2",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://zyrelyx-global-ai-hackathon.devpost.com/",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-071531-eqll7",
+  "trace_id": "25083d9bafe84e10be25044d8473d9b5",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/25083d9bafe84e10be25044d8473d9b5/",
+  "outcome": "quota_exhausted",
+  "error": "quota exhausted: 429 RESOURCE_EXHAUSTED on generativelanguage.googleapis.com/generate_content_free_tier_requests; the server asked for a 59 s delay, longer than the remaining retry budget of 45 s. Not retrying (3 retries so far).",
+  "latency_ms": 30507,
+  "totals": {
+    "steps": 3,
+    "tool_calls": 2,
+    "tool_errors": 1,
+    "tokens_in": 4583,
+    "tokens_out": 58,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.0015198999999999998,
+    "page_bytes_raw": 6580,
+    "tool_output_chars": 1057,
+    "model_retries": 3,
+    "retry_wait_ms": 28015,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 2404
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 794,
+      "tokens_in": 2209,
+      "tokens_out": 34,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0007476999999999999,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 297,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 645,
+      "tokens_in": 2374,
+      "tokens_out": 24,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0007721999999999999,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "devpost_listing"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 1221,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 28733,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "thinking_tokens": 0,
+      "cost_usd": 0,
+      "finish_reason": null,
+      "tool_calls": [],
+      "model_retries": 3,
+      "retries": [
+        {
+          "attempt": 1,
+          "status": 429,
+          "code": "RESOURCE_EXHAUSTED",
+          "quota_metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+          "quota_id": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+          "server_delay_ms": 28000,
+          "wait_ms": 28000,
+          "waited_ms": 28014,
+          "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/g"
+        },
+        {
+          "attempt": 2,
+          "status": 429,
+          "code": "RESOURCE_EXHAUSTED",
+          "quota_metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+          "quota_id": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+          "server_delay_ms": 0,
+          "wait_ms": 0,
+          "waited_ms": 0,
+          "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/g"
+        },
+        {
+          "attempt": 3,
+          "status": 429,
+          "code": "RESOURCE_EXHAUSTED",
+          "quota_metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+          "quota_id": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+          "server_delay_ms": 0,
+          "wait_ms": 0,
+          "waited_ms": 1,
+          "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/g"
+        }
+      ],
+      "retry_wait_ms": 28015,
+      "context_chars": 2404,
+      "digested_turns": 0,
+      "failure": {
+        "reason": "quota_exhausted",
+        "status": 429,
+        "code": "RESOURCE_EXHAUSTED",
+        "quota_metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+        "quota_id": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+        "server_delay_ms": 59000
+      },
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://zyrelyx-global-ai-hackathon.devpost.com/"
+      },
+      "ok": false,
+      "error_type": "blocked",
+      "http_status": 403,
+      "latency_ms": 52,
+      "output_chars": 401,
+      "raw_bytes": 5433,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 2,
+      "name": "devpost_listing",
+      "args": {
+        "query": "zyrelyx global ai hackathon"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 282,
+      "output_chars": 656,
+      "raw_bytes": 1147,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": null,
+  "fault_injection": [],
+  "quota": {
+    "metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+    "id": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+    "server_delay_ms": 59000,
+    "remaining_budget_ms": 45000,
+    "step": 3,
+    "code": "RESOURCE_EXHAUSTED"
+  }
+}

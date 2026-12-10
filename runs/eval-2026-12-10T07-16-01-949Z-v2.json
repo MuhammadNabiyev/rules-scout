@@ -1,0 +1,120 @@
+{
+  "schema": "rules-scout.eval/1",
+  "version": "v2",
+  "model": "gemini-3.5-flash-lite",
+  "at": "2026-12-10T07:16:01.950Z",
+  "fault_injection": [],
+  "fields": [
+    "eligible_country",
+    "solo_allowed",
+    "students_only",
+    "cash_prize_kind",
+    "cash_prize_total_usd",
+    "deadline_date"
+  ],
+  "stopped": {
+    "case_id": "devpost-zyrelyx",
+    "not_run": [
+      "devpost-cloud9",
+      "devpost-cognizant",
+      "devpost-codegeist"
+    ],
+    "quota": {
+      "metric": "generativelanguage.googleapis.com/generate_content_free_tier_requests",
+      "id": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier",
+      "server_delay_ms": 59000,
+      "remaining_budget_ms": 45000,
+      "step": 3,
+      "code": "RESOURCE_EXHAUSTED"
+    }
+  },
+  "rows": [
+    {
+      "case_id": "dev-sentry",
+      "url": "https://dev.to/challenges/sentry-2026-12-02",
+      "verified": true,
+      "run_file": "runs\\20261210-071505-679-v2.json",
+      "trace_id": "6854171973ee4ad2b1b4df5472fd1212",
+      "outcome": "verdict",
+      "fields": {
+        "eligible_country": "n/a",
+        "solo_allowed": "correct",
+        "students_only": "n/a",
+        "cash_prize_kind": "correct",
+        "cash_prize_total_usd": "correct",
+        "deadline_date": "correct"
+      },
+      "counts": {
+        "correct": 4,
+        "unknown": 0,
+        "wrong": 0,
+        "graded": 4
+      },
+      "tokens_in": 42131,
+      "tokens_out": 906,
+      "latency_ms": 7263,
+      "cost_usd_estimate": 0.014904299999999999,
+      "tool_errors": 0,
+      "tool_calls": 7,
+      "steps": 7
+    },
+    {
+      "case_id": "dev-presage",
+      "url": "https://dev.to/challenges/presage-2026-12-09",
+      "verified": true,
+      "run_file": "runs\\20261210-071517-952-v2.json",
+      "trace_id": "8f94f61a507d4e1abed4389d4dbadb80",
+      "outcome": "verdict",
+      "fields": {
+        "eligible_country": "n/a",
+        "solo_allowed": "n/a",
+        "students_only": "n/a",
+        "cash_prize_kind": "correct",
+        "cash_prize_total_usd": "correct",
+        "deadline_date": "n/a"
+      },
+      "counts": {
+        "correct": 2,
+        "unknown": 0,
+        "wrong": 0,
+        "graded": 2
+      },
+      "tokens_in": 58174,
+      "tokens_out": 1022,
+      "latency_ms": 8458,
+      "cost_usd_estimate": 0.020007200000000003,
+      "tool_errors": 0,
+      "tool_calls": 8,
+      "steps": 8
+    },
+    {
+      "case_id": "devpost-zyrelyx",
+      "url": "https://zyrelyx-global-ai-hackathon.devpost.com/",
+      "verified": false,
+      "run_file": "runs\\20261210-071531-419-v2.json",
+      "trace_id": "25083d9bafe84e10be25044d8473d9b5",
+      "outcome": "quota_exhausted",
+      "fields": {
+        "eligible_country": "n/a",
+        "solo_allowed": "n/a",
+        "students_only": "n/a",
+        "cash_prize_kind": "n/a",
+        "cash_prize_total_usd": "n/a",
+        "deadline_date": "n/a"
+      },
+      "counts": {
+        "correct": 0,
+        "unknown": 0,
+        "wrong": 0,
+        "graded": 0
+      },
+      "tokens_in": 4583,
+      "tokens_out": 58,
+      "latency_ms": 30507,
+      "cost_usd_estimate": 0.0015198999999999998,
+      "tool_errors": 1,
+      "tool_calls": 2,
+      "steps": 3
+    }
+  ]
+}

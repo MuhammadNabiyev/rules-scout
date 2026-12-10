@@ -65,6 +65,21 @@ export function mapListing(body: unknown, limit = 6): ListingItem[] {
   }));
 }
 
+/**
+ * What the v3 model sees is JSON (`prize_amount`, `submission_period` ...), but the stored text reads "Prize amount: ...",
+ * so a quote copied from the JSON never matched and real listing data (cash $15,000, a deadline) was forced to
+ * "unverified" in a live run. These are the renderings quotes are matched against: compact JSON, spaced JSON and
+ * `key: value` lines, all with the field names the model saw.
+ */
+export function listingEvidenceVariants(items: ListingItem[]): string[] {
+  const kv = items.map((i) =>
+    Object.entries(i)
+      .map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(', ') : v === null ? 'null' : String(v)}`)
+      .join('\n'),
+  );
+  return [JSON.stringify(items), JSON.stringify(items, null, 2), ...items.map((i) => JSON.stringify(i)), ...kv];
+}
+
 /** Plain-text rendering of the listing; it is the text evidence quotes are checked against. */
 export function listingToText(items: ListingItem[]): string {
   return items
@@ -145,7 +160,10 @@ export async function devpostListingV2(args: Record<string, unknown>, ctx: ToolC
   }
   const url = listingUrl(query);
   const text = listingToText(items);
-  const page = ctx.pages.add({ url, finalUrl: url, title: `Devpost listing: ${query}`, text, rawBytes: res.rawBytes, outline: [], kind: 'listing' }, 'l');
+  const page = ctx.pages.add(
+    { url, finalUrl: url, title: `Devpost listing: ${query}`, text, rawBytes: res.rawBytes, outline: [], kind: 'listing', ...(ctx.version === 'v3' ? { evidenceExtra: listingEvidenceVariants(items) } : {}) },
+    'l',
+  );
   return {
     ok: true,
     httpStatus: res.status,

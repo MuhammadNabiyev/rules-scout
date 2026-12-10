@@ -1,0 +1,235 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-071625-gqjeu",
+  "started_at": "2026-12-10T07:16:25.918Z",
+  "finished_at": "2026-12-10T07:16:28.971Z",
+  "version": "v1",
+  "agent_name": "Rules Scout v1",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://zyrelyx-global-ai-hackathon.devpost.com/",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-071625-gqjeu",
+  "trace_id": "b763d2a26c20447a8ba82a640e07ee09",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/b763d2a26c20447a8ba82a640e07ee09/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 3054,
+  "totals": {
+    "steps": 3,
+    "tool_calls": 3,
+    "tool_errors": 1,
+    "tokens_in": 8501,
+    "tokens_out": 427,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.0036178,
+    "page_bytes_raw": 6578,
+    "tool_output_chars": 7010,
+    "model_retries": 0,
+    "retry_wait_ms": 0,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 8338
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 704,
+      "tokens_in": 1557,
+      "tokens_out": 27,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0005345999999999999,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "devpost_listing"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 297,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 556,
+      "tokens_in": 2034,
+      "tokens_out": 34,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0006952,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_page"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 2179,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 1460,
+      "tokens_in": 4910,
+      "tokens_out": 366,
+      "thinking_tokens": 0,
+      "cost_usd": 0.002388,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 8338,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "devpost_listing",
+      "args": {
+        "query": "zyrelyx-global-ai-hackathon"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 281,
+      "output_chars": 1357,
+      "raw_bytes": 1147,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 2,
+      "name": "fetch_page",
+      "args": {
+        "url": "https://zyrelyx-global-ai-hackathon.devpost.com/"
+      },
+      "ok": false,
+      "error_type": "http_403",
+      "http_status": 403,
+      "latency_ms": 50,
+      "output_chars": 5632,
+      "raw_bytes": 5431,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 3,
+      "name": "finish",
+      "args": {
+        "solo_allowed": {
+          "value": "unknown"
+        },
+        "students_only": {
+          "value": "unknown"
+        },
+        "what_to_submit": {
+          "source_url": "https://devpost.com/api/hackathons?search=zyrelyx-global-ai-hackathon",
+          "items": [
+            "Software application / project submission"
+          ]
+        },
+        "summary": "The Zyrelyx Global AI Hackathon is an online AI/ML hackathon running from December 1 to December 31, 2026, with a total cash prize pool of $15,000. Due to Cloudflare protection blocking page fetches, full eligibility, solo entry rules, and exact deliverables could not be verified from the rules page directly.",
+        "eligible_country": {
+          "value": "unknown"
+        },
+        "red_flags": [],
+        "cash_prize": {
+          "kind": "cash",
+          "evidence_quote": "prize_amount\":\"\\u003cspan data-currency-value\\u003e15,000\\u003c/span\\u003e\"",
+          "amounts_text": "$15,000",
+          "source_url": "https://devpost.com/api/hackathons?search=zyrelyx-global-ai-hackathon",
+          "total_usd": 15000
+        },
+        "deadline": {
+          "source_url": "https://devpost.com/api/hackathons?search=zyrelyx-global-ai-hackathon",
+          "date": "2026-12-31",
+          "timezone": "UTC",
+          "evidence_quote": "Dec 01 - 31, 2026"
+        }
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 0,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "unknown",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "solo_allowed": {
+      "value": "unknown",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "students_only": {
+      "value": "unknown",
+      "status": "unchecked",
+      "evidence": null
+    },
+    "cash_prize": {
+      "kind": "cash",
+      "total_usd": 15000,
+      "amounts_text": "$15,000",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "prize_amount\":\"\\u003cspan data-currency-value\\u003e15,000\\u003c/span\\u003e\"",
+        "source_url": "https://devpost.com/api/hackathons?search=zyrelyx-global-ai-hackathon"
+      },
+      "quote_found": false
+    },
+    "deadline": {
+      "date": "2026-12-31",
+      "time": null,
+      "timezone": "UTC",
+      "status": "unchecked",
+      "evidence": {
+        "quote": "Dec 01 - 31, 2026",
+        "source_url": "https://devpost.com/api/hackathons?search=zyrelyx-global-ai-hackathon"
+      },
+      "quote_found": true
+    },
+    "what_to_submit": {
+      "items": [
+        "Software application / project submission"
+      ],
+      "status": "unchecked",
+      "evidence": null
+    },
+    "red_flags": [],
+    "summary": "The Zyrelyx Global AI Hackathon is an online AI/ML hackathon running from December 1 to December 31, 2026, with a total cash prize pool of $15,000. Due to Cloudflare protection blocking page fetches, full eligibility, solo entry rules, and exact deliverables could not be verified from the rules page directly.",
+    "validation": {
+      "mode": "none",
+      "forced_unverified": [],
+      "audit": {
+        "claims_with_quote": 2,
+        "quotes_found": 1
+      }
+    }
+  },
+  "fault_injection": [],
+  "quota": null
+}

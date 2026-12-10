@@ -42,7 +42,8 @@ function evidenceBlock(claim) {
   if (claim.evidence) {
     out.push(el('blockquote', { class: 'quote', text: claim.evidence.quote }));
     const href = safeHref(claim.evidence.source_url);
-    out.push(el('span', { class: 'source' }, 'source: ', href ? el('a', { href, target: '_blank', rel: 'noopener noreferrer', text: claim.evidence.source_url }) : claim.evidence.source_url || '(none given)'));
+    const isListing = /^https:\/\/devpost\.com\/api\/hackathons\b/.test(claim.evidence.source_url || '');
+    out.push(el('span', { class: 'source' }, 'source: ', href ? el('a', { href, target: '_blank', rel: 'noopener noreferrer', text: isListing ? 'devpost listing API' : claim.evidence.source_url }) : claim.evidence.source_url || '(none given)'));
   }
   if (claim.reason && claim.status === 'unverified') {
     const claimed = claim.claimed !== undefined ? ` (model claimed ${JSON.stringify(claim.claimed)})` : '';

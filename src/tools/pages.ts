@@ -10,6 +10,8 @@ export interface StoredPage {
   rawBytes: number;
   outline: string[];
   kind: 'html' | 'listing';
+  /** extra renderings of the same data that evidence quotes may match (v3 devpost listing: the JSON the model actually saw); not shown by extract_sections */
+  evidenceExtra?: string[];
 }
 
 /** Per-run cache of reduced pages, addressed by short ids, also the corpus that evidence quotes are checked against. */
@@ -39,7 +41,7 @@ export class PageStore {
   }
 
   corpus(): CorpusPage[] {
-    return [...this.pages.values()].map((p) => ({ url: p.url, text: `${p.title}\n${p.text}` }));
+    return [...this.pages.values()].map((p) => ({ url: p.url, text: `${p.title}\n${p.text}${p.evidenceExtra?.length ? `\n${p.evidenceExtra.join('\n')}` : ''}` }));
   }
 }
 

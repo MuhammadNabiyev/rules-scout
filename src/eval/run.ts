@@ -7,7 +7,7 @@ import { parseArgs } from 'node:util';
 import * as Sentry from '@sentry/node';
 import { createGeminiClient } from '../agent/llm.ts';
 import { runScout, type RunSummary } from '../agent/run.ts';
-import { DEFAULT_PROFILE, resolveModel, isVersion, MissingEnvError, requireEnv } from '../config.ts';
+import { DEFAULT_PROFILE, resolveModel, isVersion, MissingEnvError, requireEnv, type Version } from '../config.ts';
 import { parseInjectBlock } from '../http.ts';
 import { fmtDuration, fmtInt, fmtMs, fmtUsd } from '../report.ts';
 import { DEFAULT_RUNS_DIR, persistRun } from '../runs.ts';
@@ -91,6 +91,77 @@ export function renderTable(rows: EvalRow[]): string {
   return [line(head), sep, ...body.map(line), sep, line(total), '', 'Per field (ok = correct, ?? = unknown/unverified, XX = wrong, -- = not graded):', ...strips].join('\n');
 }
 
+/** A per-minute quota is worth waiting for between cases; a long or per-day one is not. */
+export const QUOTA_WAIT_MAX_MS = 120_000;
+
+/**
+ * Eval runner only (never inside a run): when a case ends as quota_exhausted with a server delay of at most two minutes
+ * and the quota is not a per-day one, how long to wait before running that case once more (the delay plus up to 10 % jitter).
+ * null = do not wait, stop the batch.
+ */
+export function quotaWaitMs(quota: RunSummary['quota'], random: () => number = Math.random): number | null {
+  if (!quota || quota.server_delay_ms === null || quota.server_delay_ms > QUOTA_WAIT_MAX_MS) return null;
+  if (/PerDay/i.test(quota.id ?? '')) return null;
+  return Math.round(quota.server_delay_ms + random() * quota.server_delay_ms * 0.1);
+}
+
+export interface EvalLoopDeps {
+  cases: EvalCase[];
+  model: string;
+  /** runs one case once */
+  runCase: (c: EvalCase) => Promise<RunSummary>;
+  /** saves a run, returns its file */
+  persist: (run: RunSummary) => Promise<string>;
+  sleep: (ms: number) => Promise<void>;
+  random: () => number;
+  delayMs: number;
+  log: (text: string) => void;
+}
+
+export interface EvalLoopResult {
+  rows: EvalRow[];
+  stopped: { case_id: string; not_run: string[]; quota: RunSummary['quota'] } | null;
+  /** short per-minute quotas that were waited out, each followed by one re-run of the case */
+  quota_waits: Array<{ case_id: string; waited_ms: number; quota_metric: string | null }>;
+}
+
+export async function evalLoop(d: EvalLoopDeps): Promise<EvalLoopResult> {
+  const rows: EvalRow[] = [];
+  const waits: EvalLoopResult['quota_waits'] = [];
+  let stopped: EvalLoopResult['stopped'] = null;
+  const total = d.cases.length;
+  for (const [i, c] of d.cases.entries()) {
+    d.log(`[${i + 1}/${total}] ${c.id} ...`);
+    try {
+      let run = await d.runCase(c);
+      let file = await d.persist(run);
+      d.log(`    ${run.outcome} in ${fmtMs(run.latency_ms)}`);
+      const wait = run.outcome === 'quota_exhausted' ? quotaWaitMs(run.quota, d.random) : null;
+      if (wait !== null) {
+        // the failed attempt stays in runs/ as data, the case is run once more after the quota window has passed
+        d.log(`    per-minute quota (${run.quota?.metric ?? 'unknown metric'}): waiting ${fmtDuration(wait)} (the server asked for ${fmtDuration(run.quota?.server_delay_ms ?? 0)} plus jitter), then re-running ${c.id} once`);
+        waits.push({ case_id: c.id, waited_ms: wait, quota_metric: run.quota?.metric ?? null });
+        await d.sleep(wait);
+        run = await d.runCase(c);
+        file = await d.persist(run);
+        d.log(`    re-run: ${run.outcome} in ${fmtMs(run.latency_ms)}`);
+      }
+      rows.push(rowFromRun(c, run, file));
+      if (run.outcome === 'quota_exhausted') {
+        const notRun = d.cases.slice(i + 1).map((x) => x.id);
+        stopped = { case_id: c.id, not_run: notRun, quota: run.quota };
+        d.log('\n' + renderQuotaStop(run, rows.filter((r) => r.outcome === 'verdict').map((r) => r.case_id), [c.id, ...notRun], d.model));
+        break;
+      }
+    } catch (e) {
+      Sentry.captureException(e);
+      d.log(`    crashed: ${(e as Error).message}`);
+    }
+    if (d.delayMs && i < total - 1) await d.sleep(d.delayMs);
+  }
+  return { rows, stopped, quota_waits: waits };
+}
+
 /** Printed when the batch is cut short by an exhausted API quota: what happened, what finished, what did not run. */
 export function renderQuotaStop(run: Pick<RunSummary, 'quota' | 'error'>, finishedIds: string[], notRunIds: string[], model: string): string {
   const q = run.quota;
@@ -146,32 +217,21 @@ async function main(): Promise<number> {
   const delay = Number(values['delay-ms']) || 0;
 
   console.log(`Eval: ${selected.length} case(s), version ${values.version}, model ${model}${injectBlock.length ? `, FAULT INJECTION on ${injectBlock.join(',')}` : ''}\n`);
-  const rows: EvalRow[] = [];
-  let stopped: { case_id: string; not_run: string[]; quota: RunSummary['quota'] } | null = null;
-  for (const [i, c] of selected.entries()) {
-    process.stdout.write(`[${i + 1}/${selected.length}] ${c.id} ... `);
-    try {
-      const run = await runScout({ url: c.url, version: values.version, model, llm, profile: DEFAULT_PROFILE, injectBlock, userId: 'rules-scout-eval' });
-      const file = await persistRun(run, runsDir);
-      rows.push(rowFromRun(c, run, file));
-      console.log(`${run.outcome} in ${fmtMs(run.latency_ms)}`);
-      if (run.outcome === 'quota_exhausted') {
-        const notRun = selected.slice(i + 1).map((x) => x.id);
-        stopped = { case_id: c.id, not_run: notRun, quota: run.quota };
-        console.log('\n' + renderQuotaStop(run, rows.filter((r) => r.outcome === 'verdict').map((r) => r.case_id), [c.id, ...notRun], model));
-        break;
-      }
-    } catch (e) {
-      Sentry.captureException(e);
-      console.log(`crashed: ${(e as Error).message}`);
-    }
-    if (delay && i < selected.length - 1) await new Promise((r) => setTimeout(r, delay));
-  }
+  const { rows, stopped, quota_waits } = await evalLoop({
+    cases: selected,
+    model,
+    runCase: (c) => runScout({ url: c.url, version: values.version as Version, model, llm, profile: DEFAULT_PROFILE, injectBlock, userId: 'rules-scout-eval' }),
+    persist: (run) => persistRun(run, runsDir),
+    sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    random: Math.random,
+    delayMs: delay,
+    log: (t) => console.log(t),
+  });
   if (rows.length) console.log('\n' + renderTable(rows));
 
   const out = join(runsDir, `eval-${new Date().toISOString().replace(/[:.]/g, '-')}-${values.version}.json`);
   await mkdir(runsDir, { recursive: true });
-  await writeFile(out, JSON.stringify({ schema: 'rules-scout.eval/1', version: values.version, model, at: new Date().toISOString(), fault_injection: injectBlock, fields: FIELDS, stopped, rows }, null, 2) + '\n');
+  await writeFile(out, JSON.stringify({ schema: 'rules-scout.eval/1', version: values.version, model, at: new Date().toISOString(), fault_injection: injectBlock, fields: FIELDS, stopped, quota_waits, rows }, null, 2) + '\n');
   console.log(`\nSaved: ${out}`);
   await Sentry.flush(15_000);
   if (stopped) return 3;
