@@ -1,0 +1,75 @@
+/* Intentionally plain: a design pass follows. Structure and states are final, visuals are not. */
+:root {
+  --bg: #fbfaf7;
+  --fg: #1c1b19;
+  --muted: #6a675f;
+  --line: #d9d5ca;
+  --accent: #1f4fd8;
+  --ok: #17692f;
+  --warn: #8a5a00;
+  --bad: #a3211d;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--font); }
+.site-header, main { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
+.site-header { padding-top: 2.5rem; }
+h1 { font-size: 2rem; margin: 0 0 .25rem; letter-spacing: -.01em; }
+h2 { font-size: 1.15rem; margin: 2.5rem 0 .5rem; }
+p { margin: .25rem 0 .75rem; }
+.hint, .run-meta { color: var(--muted); font-size: .9rem; }
+code { font-family: var(--mono); font-size: .9em; }
+
+.scout-form { display: grid; gap: 1rem; margin-top: 1.5rem; max-width: 40rem; }
+.field { display: grid; gap: .35rem; }
+label { font-weight: 600; }
+input[type="url"] { width: 100%; padding: .65rem .75rem; font: inherit; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: inherit; }
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.check { display: flex; gap: .5rem; align-items: center; font-weight: 400; color: var(--muted); }
+
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; padding: 3px; margin: 0; width: fit-content; background: #fff; }
+.segmented legend { padding: 0 .35rem; font-weight: 600; font-size: .9rem; }
+.segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.segmented label { padding: .4rem .9rem; border-radius: 5px; cursor: pointer; font-weight: 600; }
+.segmented small { font-weight: 400; color: var(--muted); margin-left: .25rem; }
+.segmented input:checked + label { background: var(--fg); color: var(--bg); }
+.segmented input:checked + label small { color: inherit; opacity: .75; }
+.segmented input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+button { font: inherit; font-weight: 600; padding: .6rem 1.1rem; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; width: fit-content; }
+button:disabled { opacity: .55; cursor: progress; }
+button.link { background: none; color: var(--accent); padding: 0; font-weight: 500; text-decoration: underline; }
+
+.status { min-height: 1.5rem; margin-top: 1rem; }
+.status.error { color: var(--bad); }
+
+.result { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: .5rem 1.25rem 1.25rem; margin-top: 1.5rem; }
+.claims { display: grid; gap: 0; margin: 0; }
+.claim { display: grid; grid-template-columns: 11rem 1fr; gap: .15rem 1rem; padding: .85rem 0; border-top: 1px solid var(--line); }
+.claim:first-child { border-top: 0; }
+.claim dt { font-weight: 600; color: var(--muted); }
+.claim dd { margin: 0; }
+.value { font-weight: 700; }
+.badge { display: inline-block; margin-left: .5rem; padding: 0 .45rem; border-radius: 999px; border: 1px solid currentColor; font-size: .75rem; font-weight: 600; vertical-align: middle; }
+.badge.verified { color: var(--ok); }
+.badge.unverified { color: var(--warn); }
+.badge.unchecked { color: var(--muted); }
+blockquote.quote { margin: .4rem 0 0; padding-left: .75rem; border-left: 3px solid var(--line); font-family: var(--mono); font-size: .85rem; color: #3a3832; overflow-wrap: anywhere; }
+.source { display: block; font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
+.reason { font-size: .85rem; color: var(--warn); }
+.flags { margin: .25rem 0 0; padding-left: 1.1rem; }
+
+.table-wrap { overflow-x: auto; position: relative; } /* position: keeps .visually-hidden cells from widening the page */
+table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: .45rem .6rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+#history th:nth-child(3), #history td:nth-child(3) { text-align: left; max-width: 18rem; overflow: hidden; text-overflow: ellipsis; }
+#history th:nth-child(4), #history td:nth-child(4) { text-align: left; }
+th { font-weight: 600; color: var(--muted); }
+td.bad { color: var(--bad); font-weight: 600; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 40rem) {
+  .claim { grid-template-columns: 1fr; }
+}

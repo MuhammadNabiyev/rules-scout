@@ -1,0 +1,33 @@
+{
+  "name": "rules-scout",
+  "version": "0.1.0",
+  "description": "An AI agent that reads hackathon rules pages and returns an evidence-backed eligibility verdict, traced with Sentry Agent Tracing.",
+  "license": "MIT",
+  "author": "Muhammad Nabiyev",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "scout": "tsx --import ./src/instrument.ts src/cli.ts",
+    "eval": "tsx --import ./src/instrument.ts src/eval/run.ts",
+    "web": "tsx --import ./src/instrument.ts src/web/server.ts",
+    "verify:tracing": "tsx --import ./scripts/instrument-capture.ts scripts/verify-tracing.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e:local": "tsx scripts/e2e-local.ts",
+    "e2e:web": "tsx scripts/e2e-web.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "@sentry/node": "^11.25.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules
+dist
+.env*
+graft/
+video-out
+runs/raw/
+*.log
+.DS_Store
