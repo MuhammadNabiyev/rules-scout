@@ -1,0 +1,310 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-080811-h7qp7",
+  "started_at": "2026-12-10T08:08:11.860Z",
+  "finished_at": "2026-12-10T08:08:16.603Z",
+  "version": "v3",
+  "agent_name": "Rules Scout v3",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://cognizant-agenticweb.devpost.com/",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-080811-h7qp7",
+  "trace_id": "92313ef397f44e3ba3bf45b3771e56f6",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/92313ef397f44e3ba3bf45b3771e56f6/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 4743,
+  "totals": {
+    "steps": 4,
+    "tool_calls": 4,
+    "tool_errors": 1,
+    "tokens_in": 12957,
+    "tokens_out": 675,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.005574600000000001,
+    "page_bytes_raw": 14281,
+    "tool_output_chars": 3522,
+    "model_retries": 0,
+    "retry_wait_ms": 0,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 5470
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 987,
+      "tokens_in": 2710,
+      "tokens_out": 30,
+      "thinking_tokens": 0,
+      "cost_usd": 0.000888,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_pages"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 356,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 633,
+      "tokens_in": 3039,
+      "tokens_out": 22,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0009666999999999999,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "devpost_listing"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 1888,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 717,
+      "tokens_in": 3153,
+      "tokens_out": 19,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0009934,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "devpost_listing"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 2693,
+      "digested_turns": 1,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 4,
+      "latency_ms": 1833,
+      "tokens_in": 4055,
+      "tokens_out": 604,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0027265,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 5470,
+      "digested_turns": 2,
+      "failure": null,
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "fetch_pages",
+      "args": {
+        "urls": [
+          "https://cognizant-agenticweb.devpost.com/"
+        ]
+      },
+      "ok": false,
+      "error_type": "blocked",
+      "http_status": 403,
+      "latency_ms": 52,
+      "output_chars": 761,
+      "raw_bytes": 5420,
+      "fault_injected": false,
+      "batch_size": 1,
+      "batch_failed": 1
+    },
+    {
+      "step": 2,
+      "name": "devpost_listing",
+      "args": {
+        "query": "cognizant agenticweb"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 267,
+      "output_chars": 287,
+      "raw_bytes": 69,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 3,
+      "name": "devpost_listing",
+      "args": {
+        "query": "cognizant"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 234,
+      "output_chars": 2453,
+      "raw_bytes": 8792,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 4,
+      "name": "finish",
+      "args": {
+        "what_to_submit": {
+          "items": [
+            "Submission requirements could not be verified due to a blocked event page."
+          ],
+          "evidence_quote": "The event page could not be fetched due to a 403 error, so submission requirements could not be retrieved from the rules.",
+          "source_url": "https://cognizant-agenticweb.devpost.com/"
+        },
+        "eligible_country": {
+          "value": "unknown",
+          "source_url": "https://cognizant-agenticweb.devpost.com/",
+          "evidence_quote": "The event page could not be fetched due to a 403 error, and the listing API does not contain eligibility or rules information."
+        },
+        "students_only": {
+          "source_url": "https://cognizant-agenticweb.devpost.com/",
+          "evidence_quote": "The event page could not be fetched due to a 403 error, and the listing API does not contain student restriction rules.",
+          "value": "unknown"
+        },
+        "solo_allowed": {
+          "source_url": "https://cognizant-agenticweb.devpost.com/",
+          "value": "unknown",
+          "evidence_quote": "The event page could not be fetched due to a 403 error, and the listing API does not contain solo/team rules."
+        },
+        "deadline": {
+          "evidence_quote": "submission_period: Nov 11, 2026 - Jan 11, 2027",
+          "source_url": "https://devpost.com/api/hackathons?search=cognizant",
+          "date": "2027-01-11"
+        },
+        "red_flags": [
+          {
+            "evidence_quote": "The event page is blocked (HTTP 403), so official rules, terms, and eligibility restrictions could not be verified.",
+            "source_url": "https://cognizant-agenticweb.devpost.com/",
+            "flag": "Official rules page is blocked (HTTP 403 Forbidden); eligibility and restrictions could not be verified."
+          }
+        ],
+        "summary": "The Open Agentic Web Challenge, organized by Cognizant, offers a total cash prize pool of $10,000 with a submission period ending on January 11, 2027. However, the event page is blocked with a 403 Forbidden error, preventing verification of eligibility, solo participation, student restrictions, and exact submission requirements.",
+        "cash_prize": {
+          "amounts_text": "$10,000",
+          "source_url": "https://devpost.com/api/hackathons?search=cognizant",
+          "evidence_quote": "prize_amount: $10,000",
+          "kind": "cash",
+          "total_usd": 10000
+        }
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 0,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "solo_allowed": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "students_only": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "cash_prize": {
+      "kind": "cash",
+      "total_usd": 10000,
+      "amounts_text": "$10,000",
+      "status": "verified",
+      "evidence": {
+        "quote": "prize_amount: $10,000",
+        "source_url": "https://devpost.com/api/hackathons?search=cognizant"
+      }
+    },
+    "deadline": {
+      "date": "2027-01-11",
+      "time": null,
+      "timezone": null,
+      "status": "verified",
+      "evidence": {
+        "quote": "submission_period: Nov 11, 2026 - Jan 11, 2027",
+        "source_url": "https://devpost.com/api/hackathons?search=cognizant"
+      }
+    },
+    "what_to_submit": {
+      "items": [],
+      "status": "unverified",
+      "evidence": null,
+      "reason": "quote_not_found",
+      "claimed": [
+        "Submission requirements could not be verified due to a blocked event page."
+      ]
+    },
+    "red_flags": [
+      {
+        "flag": "Official rules page is blocked (HTTP 403 Forbidden); eligibility and restrictions could not be verified.",
+        "status": "unverified",
+        "evidence": null,
+        "reason": "quote_not_found"
+      }
+    ],
+    "summary": "The Open Agentic Web Challenge, organized by Cognizant, offers a total cash prize pool of $10,000 with a submission period ending on January 11, 2027. However, the event page is blocked with a 403 Forbidden error, preventing verification of eligibility, solo participation, student restrictions, and exact submission requirements.",
+    "validation": {
+      "mode": "enforced",
+      "forced_unverified": [
+        "what_to_submit",
+        "red_flags[0]"
+      ],
+      "matcher": "formatting_tolerant",
+      "rejected": [
+        {
+          "path": "what_to_submit",
+          "reason": "quote_not_found",
+          "claimed_quote": "The event page could not be fetched due to a 403 error, so submission requirements could not be retrieved from the rules.",
+          "claimed_source_url": "https://cognizant-agenticweb.devpost.com/",
+          "best_match": null
+        },
+        {
+          "path": "red_flags[0]",
+          "reason": "quote_not_found",
+          "claimed_quote": "The event page is blocked (HTTP 403), so official rules, terms, and eligibility restrictions could not be verified.",
+          "claimed_source_url": "https://cognizant-agenticweb.devpost.com/",
+          "best_match": null
+        }
+      ]
+    }
+  },
+  "fault_injection": [],
+  "quota": null
+}

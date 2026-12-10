@@ -1,0 +1,240 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-080802-23pzk",
+  "started_at": "2026-12-10T08:08:02.543Z",
+  "finished_at": "2026-12-10T08:08:06.847Z",
+  "version": "v3",
+  "agent_name": "Rules Scout v3",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://cloud9.devpost.com/",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-080802-23pzk",
+  "trace_id": "201ab8784f56442bbfa5a3427f8de60d",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/201ab8784f56442bbfa5a3427f8de60d/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 4303,
+  "totals": {
+    "steps": 3,
+    "tool_calls": 3,
+    "tool_errors": 1,
+    "tokens_in": 9361,
+    "tokens_out": 562,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.0042133,
+    "page_bytes_raw": 9488,
+    "tool_output_chars": 2363,
+    "model_retries": 0,
+    "retry_wait_ms": 0,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 3945
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 1280,
+      "tokens_in": 2705,
+      "tokens_out": 25,
+      "thinking_tokens": 0,
+      "cost_usd": 0.000874,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_pages"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 342,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 719,
+      "tokens_in": 3016,
+      "tokens_out": 18,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0009498,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "devpost_listing"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 1818,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 1748,
+      "tokens_in": 3640,
+      "tokens_out": 519,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0023895,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 3945,
+      "digested_turns": 1,
+      "failure": null,
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "fetch_pages",
+      "args": {
+        "urls": [
+          "https://cloud9.devpost.com/"
+        ]
+      },
+      "ok": false,
+      "error_type": "blocked",
+      "http_status": 403,
+      "latency_ms": 309,
+      "output_chars": 719,
+      "raw_bytes": 5360,
+      "fault_injected": false,
+      "batch_size": 1,
+      "batch_failed": 1
+    },
+    {
+      "step": 2,
+      "name": "devpost_listing",
+      "args": {
+        "query": "cloud9"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 243,
+      "output_chars": 1623,
+      "raw_bytes": 4128,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 3,
+      "name": "finish",
+      "args": {
+        "solo_allowed": {
+          "evidence_quote": "The event page could not be fetched (HTTP 403 blocked) and the listing API does not provide team/solo rules.",
+          "source_url": "https://devpost.com/api/hackathons?search=cloud9",
+          "value": "unknown"
+        },
+        "red_flags": [],
+        "students_only": {
+          "source_url": "https://devpost.com/api/hackathons?search=cloud9",
+          "value": "unknown",
+          "evidence_quote": "The event page could not be fetched (HTTP 403 blocked) and the listing API does not provide student restriction rules."
+        },
+        "what_to_submit": {
+          "source_url": "https://devpost.com/api/hackathons?search=cloud9",
+          "items": [],
+          "evidence_quote": "The event page could not be fetched (HTTP 403 blocked) and the listing API does not provide submission requirements."
+        },
+        "eligible_country": {
+          "evidence_quote": "The event page could not be fetched (HTTP 403 blocked) and the listing API does not provide eligibility rules.",
+          "value": "unknown",
+          "source_url": "https://devpost.com/api/hackathons?search=cloud9"
+        },
+        "cash_prize": {
+          "evidence_quote": "Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 ... prize_amount: $25,000",
+          "kind": "cash",
+          "source_url": "https://devpost.com/api/hackathons?search=cloud9",
+          "amounts_text": "$25,000",
+          "total_usd": 25000
+        },
+        "deadline": {
+          "evidence_quote": "submission_period: Nov 17, 2026 - Jan 12, 2027",
+          "date": "2027-01-12",
+          "source_url": "https://devpost.com/api/hackathons/cloud9"
+        },
+        "summary": "Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 offers $25,000 in cash prizes and runs from November 17, 2026 to January 12, 2027. Full eligibility, team rules, and submission requirements could not be verified due to page blocking on Devpost."
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 0,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "solo_allowed": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "students_only": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "cash_prize": {
+      "kind": "cash",
+      "total_usd": 25000,
+      "amounts_text": "$25,000",
+      "status": "verified",
+      "evidence": {
+        "quote": "Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 ... prize_amount: $25,000",
+        "source_url": "https://devpost.com/api/hackathons?search=cloud9"
+      }
+    },
+    "deadline": {
+      "date": "2027-01-12",
+      "time": null,
+      "timezone": null,
+      "status": "verified",
+      "evidence": {
+        "quote": "submission_period: Nov 17, 2026 - Jan 12, 2027",
+        "source_url": "https://devpost.com/api/hackathons?search=cloud9"
+      },
+      "reason": "source_url_corrected"
+    },
+    "what_to_submit": {
+      "items": [],
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "red_flags": [],
+    "summary": "Cloud9 x JetBrains: Sky's The Limit Hackathon 2026 offers $25,000 in cash prizes and runs from November 17, 2026 to January 12, 2027. Full eligibility, team rules, and submission requirements could not be verified due to page blocking on Devpost.",
+    "validation": {
+      "mode": "enforced",
+      "forced_unverified": [],
+      "matcher": "formatting_tolerant",
+      "rejected": []
+    }
+  },
+  "fault_injection": [],
+  "quota": null
+}

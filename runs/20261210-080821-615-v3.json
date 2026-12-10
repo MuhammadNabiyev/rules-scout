@@ -1,0 +1,312 @@
+{
+  "schema": "rules-scout.run/1",
+  "run_id": "20261210-080821-ykx4q",
+  "started_at": "2026-12-10T08:08:21.615Z",
+  "finished_at": "2026-12-10T08:08:30.391Z",
+  "version": "v3",
+  "agent_name": "Rules Scout v3",
+  "model": "gemini-3.5-flash-lite",
+  "url": "https://codegeist2026.devpost.com/",
+  "profile": {
+    "country": "Azerbaijan",
+    "solo": true,
+    "age": 18,
+    "student": false
+  },
+  "conversation_id": "scout-20261210-080821-ykx4q",
+  "trace_id": "475b7bafe01b4ccca1edfc6ede650f46",
+  "sentry_trace_url": "https://muhammad-6tm.sentry.io/explore/traces/trace/475b7bafe01b4ccca1edfc6ede650f46/",
+  "outcome": "verdict",
+  "error": null,
+  "latency_ms": 8777,
+  "totals": {
+    "steps": 3,
+    "tool_calls": 3,
+    "tool_errors": 1,
+    "tokens_in": 9043,
+    "tokens_out": 633,
+    "thinking_tokens": 0,
+    "cost_usd_estimate": 0.0042953999999999996,
+    "page_bytes_raw": 6577,
+    "tool_output_chars": 1429,
+    "model_retries": 3,
+    "retry_wait_ms": 2542,
+    "repeated_url_fetches": 0,
+    "partial_tool_failures": 0,
+    "max_calls_per_turn": 1,
+    "context_chars_max": 3032
+  },
+  "steps": [
+    {
+      "n": 1,
+      "latency_ms": 1622,
+      "tokens_in": 2709,
+      "tokens_out": 29,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0008851999999999999,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "fetch_pages"
+      ],
+      "model_retries": 1,
+      "retries": [
+        {
+          "attempt": 1,
+          "status": 503,
+          "code": "UNAVAILABLE",
+          "quota_metric": null,
+          "quota_id": null,
+          "server_delay_ms": null,
+          "wait_ms": 108,
+          "waited_ms": 122,
+          "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+        }
+      ],
+      "retry_wait_ms": 122,
+      "context_chars": 349,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 2,
+      "latency_ms": 603,
+      "tokens_in": 3036,
+      "tokens_out": 22,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0009658,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "devpost_listing"
+      ],
+      "model_retries": 0,
+      "retries": [],
+      "retry_wait_ms": 0,
+      "context_chars": 1851,
+      "digested_turns": 0,
+      "failure": null,
+      "forced_finish": false
+    },
+    {
+      "n": 3,
+      "latency_ms": 6251,
+      "tokens_in": 3298,
+      "tokens_out": 582,
+      "thinking_tokens": 0,
+      "cost_usd": 0.0024444000000000002,
+      "finish_reason": "STOP",
+      "tool_calls": [
+        "finish"
+      ],
+      "model_retries": 2,
+      "retries": [
+        {
+          "attempt": 1,
+          "status": 503,
+          "code": "UNAVAILABLE",
+          "quota_metric": null,
+          "quota_id": null,
+          "server_delay_ms": null,
+          "wait_ms": 920,
+          "waited_ms": 930,
+          "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+        },
+        {
+          "attempt": 2,
+          "status": 503,
+          "code": "UNAVAILABLE",
+          "quota_metric": null,
+          "quota_id": null,
+          "server_delay_ms": null,
+          "wait_ms": 1479,
+          "waited_ms": 1490,
+          "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+        }
+      ],
+      "retry_wait_ms": 2420,
+      "context_chars": 3032,
+      "digested_turns": 1,
+      "failure": null,
+      "forced_finish": false
+    }
+  ],
+  "tool_calls": [
+    {
+      "step": 1,
+      "name": "fetch_pages",
+      "args": {
+        "urls": [
+          "https://codegeist2026.devpost.com/"
+        ]
+      },
+      "ok": false,
+      "error_type": "blocked",
+      "http_status": 403,
+      "latency_ms": 50,
+      "output_chars": 740,
+      "raw_bytes": 5397,
+      "fault_injected": false,
+      "batch_size": 1,
+      "batch_failed": 1
+    },
+    {
+      "step": 2,
+      "name": "devpost_listing",
+      "args": {
+        "query": "codegeist2026"
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": 200,
+      "latency_ms": 246,
+      "output_chars": 668,
+      "raw_bytes": 1180,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    },
+    {
+      "step": 3,
+      "name": "finish",
+      "args": {
+        "summary": "Codegeist 2026 by Atlassian is an online hackathon with a $120,000 prize pool and a submission deadline of December 22, 2026. Detailed rules and eligibility could not be fetched due to a 403 block on the Devpost page.",
+        "students_only": {
+          "value": "unknown",
+          "source_url": "https://codegeist2026.devpost.com/",
+          "evidence_quote": "The event page could not be fetched (HTTP 403), so student restrictions could not be verified."
+        },
+        "red_flags": [
+          {
+            "flag": "Official rules page is blocked (HTTP 403), preventing verification of full eligibility, country restrictions, and IP terms.",
+            "evidence_quote": "The event page could not be fetched (HTTP 403), so official rules and eligibility details could not be verified from the source.",
+            "source_url": "https://codegeist2026.devpost.com/"
+          }
+        ],
+        "what_to_submit": {
+          "source_url": "https://codegeist2026.devpost.com/",
+          "evidence_quote": "The event page could not be fetched (HTTP 403), so specific submission requirements could not be verified.",
+          "items": [
+            "Project submission (details unavailable due to blocked page)"
+          ]
+        },
+        "solo_allowed": {
+          "value": "unknown",
+          "evidence_quote": "The event page could not be fetched (HTTP 403), so solo entry rules could not be verified.",
+          "source_url": "https://codegeist2026.devpost.com/"
+        },
+        "eligible_country": {
+          "value": "unknown",
+          "evidence_quote": "The listing has no eligibility/country rules: use fetch_page on the event URL for those.",
+          "source_url": "https://devpost.com/api/hackathons?search=codegeist2026"
+        },
+        "cash_prize": {
+          "total_usd": 120000,
+          "evidence_quote": "prize_amount: \"$120,000\"",
+          "kind": "cash",
+          "amounts_text": "$120,000",
+          "source_url": "https://devpost.com/api/hackathons?search=codegeist2026"
+        },
+        "deadline": {
+          "source_url": "https://devpost.com/api/hackathons?search=codegeist2026",
+          "evidence_quote": "submission_period: \"Oct 27 - Dec 22, 2026\"",
+          "date": "2026-12-22"
+        }
+      },
+      "ok": true,
+      "error_type": null,
+      "http_status": null,
+      "latency_ms": 0,
+      "output_chars": 21,
+      "raw_bytes": 0,
+      "fault_injected": false,
+      "batch_size": null,
+      "batch_failed": null
+    }
+  ],
+  "verdict": {
+    "eligible_country": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "solo_allowed": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "students_only": {
+      "value": "unknown",
+      "status": "unverified",
+      "evidence": null,
+      "reason": "reported_unknown"
+    },
+    "cash_prize": {
+      "kind": "cash",
+      "total_usd": 120000,
+      "amounts_text": "$120,000",
+      "status": "verified",
+      "evidence": {
+        "quote": "prize_amount: \"$120,000\"",
+        "source_url": "https://devpost.com/api/hackathons?search=codegeist2026"
+      },
+      "match": "formatting_tolerant"
+    },
+    "deadline": {
+      "date": "2026-12-22",
+      "time": null,
+      "timezone": null,
+      "status": "verified",
+      "evidence": {
+        "quote": "submission_period: \"Oct 27 - Dec 22, 2026\"",
+        "source_url": "https://devpost.com/api/hackathons?search=codegeist2026"
+      },
+      "match": "formatting_tolerant"
+    },
+    "what_to_submit": {
+      "items": [],
+      "status": "unverified",
+      "evidence": null,
+      "reason": "quote_not_found",
+      "claimed": [
+        "Project submission (details unavailable due to blocked page)"
+      ]
+    },
+    "red_flags": [
+      {
+        "flag": "Official rules page is blocked (HTTP 403), preventing verification of full eligibility, country restrictions, and IP terms.",
+        "status": "unverified",
+        "evidence": null,
+        "reason": "quote_not_found"
+      }
+    ],
+    "summary": "Codegeist 2026 by Atlassian is an online hackathon with a $120,000 prize pool and a submission deadline of December 22, 2026. Detailed rules and eligibility could not be fetched due to a 403 block on the Devpost page.",
+    "validation": {
+      "mode": "enforced",
+      "forced_unverified": [
+        "what_to_submit",
+        "red_flags[0]"
+      ],
+      "matcher": "formatting_tolerant",
+      "rejected": [
+        {
+          "path": "what_to_submit",
+          "reason": "quote_not_found",
+          "claimed_quote": "The event page could not be fetched (HTTP 403), so specific submission requirements could not be verified.",
+          "claimed_source_url": "https://codegeist2026.devpost.com/",
+          "best_match": null
+        },
+        {
+          "path": "red_flags[0]",
+          "reason": "quote_not_found",
+          "claimed_quote": "The event page could not be fetched (HTTP 403), so official rules and eligibility details could not be verified from the source.",
+          "claimed_source_url": "https://codegeist2026.devpost.com/",
+          "best_match": null
+        }
+      ]
+    }
+  },
+  "fault_injection": [],
+  "quota": null
+}
