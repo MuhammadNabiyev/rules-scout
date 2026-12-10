@@ -30,9 +30,9 @@ I built it because I enter a lot of online hackathons, and reading rules pages i
 
 {% youtube xqQ-h5aw33o %}
 
-There is also a local web UI (`npm run web`). Paste a URL, pick v1/v2/v3, get a verdict card with each field "stamped" verified or unverified and the quote underneath. A compare table shows the work behind each version, and every run links to its Sentry trace.
+There is also a local web UI (`npm run web`). Paste a URL, pick v1/v2/v3, get a verdict: a summary on top, then each field marked verified or unverified with its quote and source. A compare table shows the work behind each version, and every run links to its Sentry trace.
 
-![Rules Scout web UI: v3 verdict with verbatim evidence](https://raw.githubusercontent.com/MuhammadNabiyev/rules-scout/main/docs/img/ui-verdict-v3.png)
+![Rules Scout web UI: v3 verdict with verbatim evidence](https://raw.githubusercontent.com/MuhammadNabiyev/rules-scout/ee3c0e99704e3449cd546bf2f16fdfa4d459705c/docs/img/ui-verdict-v3.png)
 
 ## Code
 
