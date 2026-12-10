@@ -1,5 +1,5 @@
 ---
-title: My hackathon-rules agent read 160K tokens to answer six questions. Sentry's traces showed me why, then showed me what it was making up.
+title: Sentry's traces caught my hackathon agent wasting tokens and inventing quotes
 published: false
 tags: devchallenge, sentrychallenge, ai, observability
 cover_image: https://raw.githubusercontent.com/MuhammadNabiyev/rules-scout/main/docs/img/v1-waterfall.png
