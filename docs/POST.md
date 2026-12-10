@@ -28,7 +28,7 @@ I built it because I enter a lot of online hackathons, and reading rules pages i
 
 ## Demo
 
-{% youtube xqQ-h5aw33o %}
+{% youtube vqar38MJeu4 %}
 
 There is also a local web UI (`npm run web`). Paste a URL, pick v1/v2/v3, get a verdict: a summary on top, then each field marked verified or unverified with its quote and source. A compare table shows the work behind each version, and every run links to its Sentry trace.
 
