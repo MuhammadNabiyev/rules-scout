@@ -4,7 +4,8 @@ Times ("cues"): a number is seconds from the start of the scene; "w:word" is the
 (optionally "w:word@2" = 2nd occurrence, "w:word+0.3" = plus an offset); "end" is the end of the narration.
 Coordinates are source-image pixels. Sentry stills are 3200x2000; the screenshots were measured in a 2420-wide
 preview, so D() converts preview coordinates. The web UI stills are 1440 css px wide at device scale 2, so U()
-converts css px.
+converts css px, and C() builds a camera key (x, y, width in css px) for them. Every UI highlight is taken from the
+element boxes that capture-ui.py measured (video-out/ui/<state>.json), never from hard-coded numbers.
 """
 import json
 import pathlib
@@ -29,6 +30,17 @@ def U(x, y, w, h):
     return (x * 2, y * 2, w * 2, h * 2)
 
 
+def C(x, y, w):
+    """camera key for a UI still, in css px: left edge, top edge, visible width (the height follows at 16:9)"""
+    return (x * 2, y * 2, w * 2)
+
+
+def win(top, bottom):
+    """camera key for the css span top..bottom of a UI still, centred on the page column (the width follows at 16:9)"""
+    w = (bottom - top) * 16 / 9
+    return C((1440 - w) / 2, top, w)
+
+
 def ui(name):
     return json.loads((UI / f"{name}.json").read_text(encoding="utf-8"))
 
@@ -43,8 +55,11 @@ def sentry(name):
 
 # ------------------------------------------------------------------------------------------------------------------
 home = ui("home")
+home_s = ui("home-scrolled")  # the same page with the run history scrolled right, so the Open buttons are in view
 v1dev, v3dev, c9, zy = ui("v1-dev"), ui("v3-dev"), ui("v1-cloud9"), ui("v3-zyrelyx")
-VH = 810  # css height of the UI viewport
+CW = 1340                  # css width of the camera on a verdict card: the 1200 px column plus a margin
+CH = CW * 9 / 16           # ... and its css height
+CX = (1440 - CW) / 2       # left edge that centres the column
 
 
 def chip(r, text):
@@ -74,21 +89,26 @@ V3_TOKENS = run_tokens("20261210-065547-365-v3.json")
 
 # ---- what: the UI home page ---------------------------------------------------------------------------------------
 seg_labels = home["seg_labels"]
+
+
+def mid(r, dx=0, dy=0):
+    """centre of a measured css rect, in source px (for the cursor)"""
+    return ((r["x"] + r["w"] / 2 + dx) * 2, (r["y"] + r["h"] / 2 + dy) * 2)
+
+
 what = dict(id="what", kind="screen", segments=[dict(
     src=str(UI / "home.png"), crop=(0, 1700),
-    cam=[(0, (0, 0, 2880)), ("w:Three", (60, 20, 2700)), ("end", (60, 330, 1900))],
+    cam=[(0, (0, 0, 2880)), ("w:Three", C(10, 0, 1380)), ("end", C(24, 0, 1304))],   # 1304 css wide = 733 high: header to submit button, ends in the blank gap above "Run history"
     notes=[
-        ("w:quoting", dict(items=[box(U(46, 128, 560, 62))])),
-        ("w:Three", dict(items=[spot(rect(home["segmented"], 6))])),
+        ("w:hackathon", dict(items=[box(rect(home["url_input"], 1))])),
+        ("w:Three", dict(items=[spot(rect(home["segmented"], 4))])),
     ],
-    cursor=[("w:Three+0.1", U(1100, 520, 0, 0)[:2]),
-            ("w:Three+1.0", (U(seg_labels[0]["x"], seg_labels[0]["y"], seg_labels[0]["w"], seg_labels[0]["h"])[0] + 70,
-                             U(seg_labels[0]["x"], seg_labels[0]["y"], seg_labels[0]["w"], seg_labels[0]["h"])[1] + 40)),
-            ("w:each", (U(seg_labels[1]["x"], seg_labels[1]["y"], seg_labels[1]["w"], seg_labels[1]["h"])[0] + 70,
-                        U(seg_labels[1]["x"], seg_labels[1]["y"], seg_labels[1]["w"], seg_labels[1]["h"])[1] + 40)),
-            ("w:trace", (U(seg_labels[2]["x"], seg_labels[2]["y"], seg_labels[2]["w"], seg_labels[2]["h"])[0] + 70,
-                         U(seg_labels[2]["x"], seg_labels[2]["y"], seg_labels[2]["w"], seg_labels[2]["h"])[1] + 40))],
+    cursor=[("w:Three+0.1", (home["segmented"]["x"] * 2 - 160, home["segmented"]["y"] * 2 + 330)),
+            ("w:Three+1.0", mid(seg_labels[0], 12, 6)),
+            ("w:each", mid(seg_labels[1], 12, 6)),
+            ("w:trace", mid(seg_labels[2], 12, 6))],
 )])
+
 
 # ---- instrument: the code card ------------------------------------------------------------------------------------
 code = json.loads((LAYERS / "code.json").read_text(encoding="utf-8"))
@@ -112,21 +132,30 @@ instrument = dict(id="instrument", kind="screen", segments=[dict(
     ],
 )])
 
-# ---- v1ui: click "open" on the saved v1 run, then scroll the verdict card -------------------------------------------
-row = home["history_rows"][home["history_index"]["v1-dev"]]
-y0a = min(max(0, row["open"]["y"] - 430), home["page"]["h"] - VH)
-ob = row["open"]
-cx, cy = (ob["x"] + ob["w"] / 2) * 2, (ob["y"] + ob["h"] / 2) * 2
+# ---- v1ui: scroll the run history to the Open buttons, click the saved v1 run, then read the verdict card ------------
+hi = home_s["history_index"]["v1-dev"]
+row = home_s["history_rows"][hi]
+ob, hw = row["open"], home_s["history_wrap"]
+vis_row = dict(x=hw["x"] + 8, y=row["row"]["y"], w=hw["w"] - 16, h=row["row"]["h"])   # the part of the row inside the scroll box
+# the camera starts on a row boundary and ends at the bottom of the history box, so no row is cut in half
+bottom = hw["y"] + hw["h"] + 12
+tops = [r["row"]["y"] for r in home_s["history_rows"]]
+y0a = min((t for t in tops if t <= row["row"]["y"] - 480), key=lambda t: abs((bottom - t) * 16 / 9 - 1340))
+HW = (bottom - y0a) * 16 / 9                                                         # camera width that fits that span at 16:9
+cx, cy = mid(ob)
 r0 = v1dev["result"]["y"]
+ov, ovf = v1dev["overview"], v1dev["overview_fact_cells"][3]
 v1ui = dict(id="v1ui", kind="screen", segments=[
-    dict(src=str(UI / "home.png"), crop=(int(y0a * 2) - 40, int((y0a + VH) * 2) + 40),
-         cam=[(0, (0, y0a * 2, 2880))],
-         notes=[(0.4, dict(items=[spot(U(ob["x"] - 14, ob["y"] - 10, ob["w"] + 28, ob["h"] + 20))]))],
-         cursor=[(0.2, (2 * 1180, 2 * (y0a + 140))), (1.9, (cx, cy))], clicks=[2.0], cursor_hide=2.5),
-    dict(src=str(UI / "v1-dev.png"), t0=2.45, xf=0.25, crop=(int((r0 - 60) * 2), int((r0 + 1500) * 2)),
-         cam=[(2.45, (0, (r0 - 30) * 2, 2880)), (4.5, (0, (r0 - 30) * 2, 2880)), ("end-0.3", (0, (r0 + 600) * 2, 2880))],
-         notes=[("w:It", dict(items=[box(rect(c["badge"], 7)) for c in v1dev["claims"][:6]]))]),
+    dict(src=str(UI / "home-scrolled.png"), crop=(int(y0a * 2) - 40, int(bottom * 2) + 40),
+         cam=[(0, C((1440 - HW) / 2, y0a, HW))],
+         notes=[(0.4, dict(items=[spot(rect(vis_row, 2))]))],
+         cursor=[(0.2, (2 * (hw["x"] + 640), 2 * (y0a + 120))), (1.9, (cx, cy))], clicks=[2.0], cursor_hide=2.5),
+    dict(src=str(UI / "v1-dev.png"), t0=2.45, xf=0.25, crop=(int((r0 - 60) * 2), int((r0 + 1560) * 2)),
+         cam=[(2.45, C(CX, r0 - 30, CW)), (5.3, C(CX, r0 - 30, CW)), (6.5, C(CX, 640, CW)), ("end", C(CX, 640, CW))],
+         notes=[("w:answers", dict(items=[box(rect(ov, 0))])),
+                ("w:nothing", dict(items=[box(rect(c["badge"], 3)) for c in v1dev["claims"][:6]]))]),
 ])
+
 
 # ---- v1trace ------------------------------------------------------------------------------------------------------
 W1 = (650, 520, 2550)
@@ -182,35 +211,43 @@ v3trace = dict(id="v3trace", kind="screen", segments=[dict(
 # ---- v3ui ---------------------------------------------------------------------------------------------------------
 r3 = v3dev["result"]["y"]
 v3ui = dict(id="v3ui", kind="screen", segments=[dict(
-    src=str(UI / "v3-dev.png"), crop=(int((r3 - 60) * 2), int((r3 + 1500) * 2)),
-    cam=[(0, (0, (r3 - 30) * 2, 2880)), (1.0, (0, (r3 - 30) * 2, 2880)), ("end", (0, (r3 + 520) * 2, 2880))],
-    notes=[("w:verified", dict(items=[box(rect(c["badge"], 7)) for c in v3dev["claims"][:6]]))],
+    src=str(UI / "v3-dev.png"), crop=(int((r3 - 60) * 2), int((r3 + 1560) * 2)),
+    cam=[(0, C(CX, r3 - 30, CW)), (0.5, C(CX, r3 - 30, CW)), (4.2, C(CX, 790, CW))],
+    notes=[("w:six", dict(items=[box(rect(v3dev["overview_fact_cells"][3], 4))])),
+           ("w:verified", dict(items=[box(rect(c["badge"], 3)) for c in v3dev["claims"][:6]])),
+           ("w:quote", dict(items=[box(rect(c["evidence"], 4)) for c in v3dev["claims"][:6]]))],
 )])
+
 
 # ---- blocked1: v1 on the Devpost 403 -------------------------------------------------------------------------------
 rc = c9["result"]["y"]
 claims9 = c9["claims"]
+tt = c9["result_title_text"]
+BW = win(c9["verdict_url"]["y"] - 30, claims9[5]["box"]["y"] - 1)   # url line down to the end of the fifth claim
 blocked1 = dict(id="blocked1", kind="screen", segments=[dict(
-    src=str(UI / "v1-cloud9.png"), crop=(int((rc - 60) * 2), int((rc + 1500) * 2)),
-    cam=[(0, (0, (rc - 30) * 2, 2880)), ("end-3.4", (0, (rc - 30) * 2, 2880)), ("end-0.3", (0, (rc + 300) * 2, 2880))],
+    src=str(UI / "v1-cloud9.png"), crop=(int((rc - 60) * 2), int((rc + 1560) * 2)),
+    cam=[(0, C(CX, rc - 30, CW)), (3.0, C(CX, rc - 30, CW)), (4.2, BW), ("end", BW)],
     notes=[
-        ("w:four", dict(items=[chip(U(412, rc + 14, 120, 30), "2 fetches: HTTP 403")])),
-        ("w:Version", dict(keep=True, items=[box(rect(c["badge"], 7)) for c in claims9[:6]])),
-        ("w:none", dict(keep=True, items=[box(rect(c["source"], 6)) for c in claims9[:3]])),
+        ("w:four", dict(items=[chip(U(tt["x"] + tt["w"] + 24, tt["y"] + tt["h"] / 2 - 15, 120, 30), "2 fetches: HTTP 403")])),
+        ("w:Version", dict(items=[box(rect(c["badge"], 3)) for c in claims9[:5]])),
+        ("w:five", dict(items=[box(rect(c["evidence"], 4)) for c in claims9[:5]])),
     ],
 )])
 
 # ---- blocked2: v3 on a blocked page -------------------------------------------------------------------------------
 rz = zy["result"]["y"]
 cl = zy["claims"]
+ZW = win(zy["verdict_url"]["y"] - 30, cl[6]["box"]["y"] - 1)         # url line down to the end of the sixth claim
 blocked2 = dict(id="blocked2", kind="screen", segments=[dict(
-    src=str(UI / "v3-zyrelyx.png"), crop=(int((rz - 60) * 2), int((rz + 1200) * 2)),
-    cam=[(0, (0, (rz - 30) * 2, 2880)), (2.0, (0, (rz - 30) * 2, 2880)), ("end-0.5", (0, (rz + 250) * 2, 2880))],
+    src=str(UI / "v3-zyrelyx.png"), crop=(int((rz - 60) * 2), int((rz + 1560) * 2)),
+    cam=[(0, C(CX, rz - 30, CW)), (1.5, C(CX, rz - 30, CW)), (2.5, ZW), ("end", ZW)],
     notes=[
-        ("w:unverified", dict(items=[box(rect(c["badge"], 7)) for c in cl if c["badge"]])),
-        ("w:fifteen", dict(items=[box(rect(cl[3]["reason"], 8))])),
+        ("w:unverified", dict(items=[box(rect(c["badge"], 3)) for c in cl[:6]])),
+        ("w:overruling", dict(items=[box(rect(c["reason_text"], 5)) for c in cl[3:6]])),
+        ("w:fifteen", dict(items=[box(rect(cl[3]["reason_text"], 5))])),
     ],
 )])
+
 
 # ---- compare: the table -------------------------------------------------------------------------------------------
 rows = home["compare_rows"]
@@ -220,15 +257,18 @@ def cell(i, j, pad=-6):
     return box(rect(rows[i]["cells"][j], pad))
 
 
+ct = home["compare_title"]
+CMP = win(ct["y"] - 32, home["history_rows"][2]["row"]["y"])   # from above the title down to a row boundary, so no history row is cut in half
 compare = dict(id="compare", kind="screen", segments=[dict(
-    src=str(UI / "home.png"), crop=(0, 1700),
-    cam=[(0, (0, 0, 2880)), (1.2, (1400, 400, 1400)), ("end", (1400, 404, 1400))],
+    src=str(UI / "home.png"), crop=(0, int((home["history_rows"][2]["row"]["y"] + 20) * 2)),
+    cam=[(0, (0, 0, 2880)), (1.2, CMP), ("end", CMP)],
     notes=[
         ("w:tokens", dict(items=[cell(0, 1), cell(2, 1)])),
         ("w:four", dict(items=[cell(0, 6), cell(2, 6)])),
         ("w:faster", dict(items=[cell(0, 3), cell(2, 3)])),
     ],
 )])
+
 
 # ---- agents: Sentry Agents dashboard -------------------------------------------------------------------------------
 agents = dict(id="agents", kind="screen", segments=[dict(

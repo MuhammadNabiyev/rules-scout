@@ -6,17 +6,19 @@
   <title>Rules Scout</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="site-header">
     <h1>Rules Scout</h1>
-    <p>Paste a hackathon or challenge URL. The agent reads the rules and answers with quotes, or says "unverified". Every run is traced in Sentry.</p>
+    <nav aria-label="Workspace"><a href="#scout-form">Check</a><a href="#compare-title">Comparison</a><a href="#history-title">History</a></nav>
+    <p>Check contest eligibility and submission rules against source evidence.</p>
   </header>
 
-  <main>
-    <div class="field-sheet">
+  <main id="main">
+    <div class="workspace">
+    <h2>Check a challenge</h2>
     <form id="scout-form" class="scout-form" novalidate>
       <div class="field">
         <label for="url">Challenge URL</label>
@@ -38,10 +40,10 @@
         <span>Demo: simulate a 403 on devpost.com sub-pages</span>
       </label>
 
-      <button type="submit" id="submit">Scout the rules</button>
+      <button type="submit" id="submit">Check rules</button>
     </form>
 
-    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="status" class="status" role="status" aria-live="polite">Loading saved runs...</p>
 
     <section id="result" class="result" aria-labelledby="result-title" hidden>
       <h2 id="result-title">Verdict</h2>
@@ -50,19 +52,19 @@
     </section>
     </div>
 
-    <aside class="run-ledger" aria-label="Run comparison and history">
+    <aside class="run-data" aria-label="Run comparison and history">
     <section aria-labelledby="compare-title">
-      <h2 id="compare-title">v1 vs v2 vs v3</h2>
-      <p class="hint">Naive → fixed → batched. Compare the work behind each verdict.</p>
+      <h2 id="compare-title">Agent comparison</h2>
+      <p class="hint">v1 naive / v2 fixed / v3 batched. Compare the work behind each verdict.</p>
       <div class="table-wrap" tabindex="0" role="region" aria-label="Agent version comparison">
         <table id="compare">
           <thead>
-            <tr><th scope="col">Version</th><th scope="col">Tokens<br>in</th><th scope="col">Model<br>calls</th><th scope="col">Latency</th><th scope="col">Est.<br>cost</th><th scope="col">Model<br>retries</th><th scope="col">Verified<br>fields</th><th scope="col">Failed</th></tr>
+            <tr><th scope="col">Version</th><th scope="col" title="Input tokens">Tokens in</th><th scope="col" title="Model calls">Calls</th><th scope="col">Latency</th><th scope="col" title="Estimated cost in USD">Est. cost</th><th scope="col" title="Model retries">Retries</th><th scope="col" title="Verified fields out of six">Verified</th><th scope="col">Failed</th></tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
-      <p class="hint compare-note">Medians use only runs that ended in a verdict; failed runs are counted in the last column, never averaged in. Verified fields out of 6. Shaded values are best in each column (ties included). Cost is an estimate; see README.</p>
+      <p class="hint compare-note">Medians use only runs that ended in a verdict; failed runs are counted in the last column, never averaged in. Verified fields out of 6. Shaded values are best in each column (ties included). Scroll tables horizontally to see all fields. Cost is an estimate; see README.</p>
     </section>
 
     <section aria-labelledby="history-title">
@@ -71,12 +73,12 @@
       <div class="table-wrap" tabindex="0" role="region" aria-label="Saved run history">
         <table id="history">
           <thead>
-            <tr><th scope="col">time</th><th scope="col">version</th><th scope="col">URL</th><th scope="col">outcome</th><th scope="col">steps</th><th scope="col">tokens in</th><th scope="col">tokens out</th><th scope="col">latency</th><th scope="col">est. cost</th><th scope="col">tool errors</th><th scope="col">trace</th><th scope="col"><span class="visually-hidden">open</span></th></tr>
+            <tr><th scope="col">Time</th><th scope="col">Version</th><th scope="col">URL</th><th scope="col">Outcome</th><th scope="col">Steps</th><th scope="col">Tokens in</th><th scope="col">Tokens out</th><th scope="col">Latency</th><th scope="col">Est. cost</th><th scope="col">Tool errors</th><th scope="col">Trace</th><th scope="col"><span class="visually-hidden">Open</span></th></tr>
           </thead>
           <tbody></tbody>
         </table>
       </div>
-      <p id="history-empty" class="hint" hidden>No runs yet.</p>
+      <p id="history-empty" class="hint" hidden>No saved runs. Check a challenge to create the first verdict.</p>
     </section>
     </aside>
   </main>

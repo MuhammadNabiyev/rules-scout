@@ -4,8 +4,9 @@ needs, plus the page geometry (element boxes) so the video renderer can aim curs
     SCOUT_PORT=4318 SCOUT_RUNS_DIR=video-out/runs-snapshot npm run web     (in another shell)
     python video/capture-ui.py [http://127.0.0.1:4318]
 
-Writes video-out/ui/<state>.png (1440 css px wide, device scale 2) + <state>.json, and the two clean 1440-wide
-post screenshots docs/img/ui-verdict-v3.png and docs/img/ui-compare.png.
+Writes video-out/ui/<state>.png (1440 css px wide, device scale 2) + <state>.json, and the two clean post
+screenshots docs/img/ui-verdict-v3.png and docs/img/ui-compare.png (1440 css px wide, device scale 2).
+States: home, home-scrolled (run history scrolled right so the Open buttons are in view), and one opened run each.
 Headless browser only: no real mouse, no real screen, no API keys, no agent runs (saved runs from the snapshot).
 """
 import json
@@ -36,25 +37,38 @@ HIDE_STATUS_JS = "document.getElementById('status').style.setProperty('display',
 RECTS_JS = """
 () => {
   const r = (n) => { if (!n) return null; const b = n.getBoundingClientRect(); return {x: b.x + scrollX, y: b.y + scrollY, w: b.width, h: b.height}; };
+  const t = (n) => { if (!n) return null; const g = document.createRange(); g.selectNodeContents(n); const b = g.getBoundingClientRect(); return {x: b.x + scrollX, y: b.y + scrollY, w: b.width, h: b.height}; };  // the text itself, not the block
   const all = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const wrap = (sel) => document.querySelector(sel)?.closest('.table-wrap');
   const out = {
     scrollY: scrollY, page: {w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight},
     header: r(document.querySelector('.site-header h1')),
     form: r(document.querySelector('#scout-form')),
+    url_input: r(document.querySelector('#url')),
     segmented: r(document.querySelector('.segmented')),
     seg_labels: all('.segmented label').map(r),
     submit: r(document.querySelector('#submit')),
     compare: r(document.querySelector('#compare')),
+    compare_wrap: r(wrap('#compare')),
     compare_title: r(document.querySelector('#compare-title')),
     compare_head: r(document.querySelector('#compare thead')),
     compare_rows: all('#compare tbody tr').map((tr) => ({row: r(tr), cells: all('th,td', tr).map(r), text: all('th,td', tr).map((c) => c.innerText.replace(/\\s+/g, ' ').trim())})),
     history: r(document.querySelector('#history')),
+    history_wrap: r(wrap('#history')),
+    history_scroll: {left: wrap('#history').scrollLeft, max: wrap('#history').scrollWidth - wrap('#history').clientWidth},
     history_title: r(document.querySelector('#history-title')),
-    history_rows: all('#history tbody tr').map((tr) => ({row: r(tr), text: all('td', tr).map((c) => c.innerText.replace(/\\s+/g, ' ').trim()), open: r(tr.querySelector('button'))})),
+    history_head: r(document.querySelector('#history thead')),
+    history_rows: all('#history tbody tr').map((tr) => ({row: r(tr), cells: all('td', tr).map(r), text: all('td', tr).map((c) => c.innerText.replace(/\\s+/g, ' ').trim()), open: r(tr.querySelector('button'))})),
     result: r(document.querySelector('#result')),
     result_title: r(document.querySelector('#result-title')),
-    claims: all('#verdict .claim').map((c) => ({box: r(c), label: c.querySelector('dt')?.innerText ?? '', badge: r(c.querySelector('.badge')), badge_text: c.querySelector('.badge')?.innerText ?? '', value: r(c.querySelector('.value')), quote: r(c.querySelector('.quote')), quote_text: c.querySelector('.quote')?.innerText ?? '', source: r(c.querySelector('.source')), reason: r(c.querySelector('.reason'))})),
-    verdict_summary: r(document.querySelector('#verdict > p')),
+    result_title_text: t(document.querySelector('#result-title')),
+    overview: r(document.querySelector('.verdict-overview')),
+    overview_title: t(document.querySelector('.verdict-overview h3')),
+    overview_facts: r(document.querySelector('.verdict-facts')),
+    overview_fact_cells: all('.verdict-facts > div').map(r),
+    overview_summary: r(document.querySelector('.summary-text')),
+    verdict_url: r(document.querySelector('#verdict > .verdict-summary')),
+    claims: all('#verdict .claim').map((c) => ({box: r(c), label: c.querySelector('dt')?.innerText ?? '', label_rect: t(c.querySelector('dt')), head: r(c.querySelector('.claim-head')), evidence: r(c.querySelector('.claim-evidence')), badge: r(c.querySelector('.badge')), badge_text: c.querySelector('.badge')?.innerText ?? '', value: r(c.querySelector('.value')), value_text: t(c.querySelector('.value')), quote: r(c.querySelector('.quote')), quote_text: c.querySelector('.quote')?.innerText ?? '', source: r(c.querySelector('.source')), reason: r(c.querySelector('.reason')), reason_text: t(c.querySelector('.reason'))})),
     run_meta: r(document.querySelector('#run-meta')),
     run_meta_text: document.querySelector('#run-meta')?.innerText ?? '',
   };
@@ -77,8 +91,8 @@ def open_page(pw_browser, scale):
     page.evaluate("document.fonts.ready")
     # the compare table is re-rendered once every run's detail has loaded (verified-fields column)
     page.wait_for_function("[...document.querySelectorAll('#compare tbody tr')].every(tr => /\\/6/.test(tr.lastElementChild.previousElementSibling.innerText))", timeout=15000)
-    page.evaluate("""Promise.all(['500 20px Fraunces', '400 14px "IBM Plex Mono"', '600 14px "IBM Plex Mono"'].map((f) => document.fonts.load(f)))""")
-    print("  fonts:", page.evaluate("""['500 20px Fraunces', '400 14px "IBM Plex Mono"'].map((f) => document.fonts.check(f))"""))
+    page.evaluate("""Promise.all(['400 16px "Public Sans"', '600 16px "Public Sans"', '700 20px "Public Sans"', '400 14px "IBM Plex Mono"'].map((f) => document.fonts.load(f)))""")
+    print("  fonts:", page.evaluate("""['600 16px "Public Sans"', '400 14px "IBM Plex Mono"'].map((f) => document.fonts.check(f))"""))
     page.mouse.move(VIEW_W - 4, VIEW_H - 4)
     return ctx, page
 
@@ -115,6 +129,15 @@ def main():
         page.screenshot(path=str(OUT / "home.png"), full_page=True)
         (OUT / "home.json").write_text(json.dumps(info, indent=1), encoding="utf-8")
         print("home", info["page"], info["history_index"])
+        # the run history is wider than the page column: scroll it all the way right, so the Open buttons are in view
+        page.evaluate("(() => { const w = document.querySelector('#history').closest('.table-wrap'); w.scrollLeft = w.scrollWidth; })()")
+        page.wait_for_timeout(150)
+        info = page.evaluate(RECTS_JS)
+        info["viewport"] = {"w": VIEW_W, "h": VIEW_H}
+        info["history_index"] = {n: row_index_for(page, by_file[f]["started_at"]) for n, f in WANTED.items()}
+        page.screenshot(path=str(OUT / "home-scrolled.png"), full_page=True)
+        (OUT / "home-scrolled.json").write_text(json.dumps(info, indent=1), encoding="utf-8")
+        print("home-scrolled", info["history_scroll"])
         ctx.close()
 
         for name, fname in WANTED.items():
@@ -132,23 +155,24 @@ def main():
             print(name, info["page"], "result y", info["result"]["y"], "h", info["result"]["h"], [c["badge_text"] for c in info["claims"]])
             ctx.close()
 
-        # ---- clean 1440-wide screenshots for the DEV post (device scale 1) ---------------------------------
-        # ui-compare: the top of the page (title, form, v1/v2/v3 table), cut above the run history
-        ctx, page = open_page(browser, 1)
-        top = page.evaluate("document.querySelector('.run-ledger section:nth-of-type(2)').getBoundingClientRect().y - 6")
-        page.screenshot(path=str(DOCS / "ui-compare.png"), full_page=True, clip={"x": 0, "y": 0, "width": VIEW_W, "height": top})
+        # ---- clean screenshots for the DEV post / README (1440 css px wide, device scale 2) -------------------
+        # ui-compare: the page top (header, form), the v1/v2/v3 comparison and the first rows of the run history
+        ctx, page = open_page(browser, 2)
+        bottom = page.evaluate("(() => { const rows = document.querySelectorAll('#history tbody tr'); const b = rows[Math.min(9, rows.length - 1)].getBoundingClientRect(); return b.bottom + scrollY + 1; })()")
+        page.screenshot(path=str(DOCS / "ui-compare.png"), full_page=True, clip={"x": 0, "y": 0, "width": VIEW_W, "height": bottom})
         ctx.close()
 
-        # ui-verdict-v3: the saved v3 run opened; the form above it is hidden so the card and the comparison sit side by side
-        ctx, page = open_page(browser, 1)
+        # ui-verdict-v3: the saved v3 run opened; the form is hidden so the verdict card sits right under the header
+        ctx, page = open_page(browser, 2)
         idx = row_index_for(page, by_file[WANTED["v3-dev"]]["started_at"])
         page.locator("#history tbody tr").nth(idx).locator("button").click()
         page.wait_for_function("!document.querySelector('#result').hidden && document.querySelector('#verdict .claim')")
-        page.evaluate("document.getElementById('scout-form').style.setProperty('display', 'none', 'important')")
+        page.evaluate("for (const sel of ['.workspace > h2', '#scout-form']) document.querySelector(sel).style.setProperty('display', 'none', 'important')")
+        page.mouse.move(VIEW_W - 4, VIEW_H - 4)
         page.wait_for_timeout(300)
-        geo = page.evaluate("(() => { const f = document.querySelector('.field-sheet').getBoundingClientRect(); const r = document.querySelector('#result').getBoundingClientRect(); return {top: f.y + scrollY - 30, bottom: r.bottom + scrollY + 24}; })()")
+        geo = page.evaluate("(() => { const r = document.querySelector('#result').getBoundingClientRect(); return {bottom: r.bottom + scrollY + 24}; })()")
         page.screenshot(path=str(DOCS / "ui-verdict-v3.png"), full_page=True,
-                        clip={"x": 0, "y": geo["top"], "width": VIEW_W, "height": min(geo["bottom"] - geo["top"], 1900)})
+                        clip={"x": 0, "y": 0, "width": VIEW_W, "height": min(geo["bottom"], 1900)})
         ctx.close()
         browser.close()
     print("done")

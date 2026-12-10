@@ -13,7 +13,7 @@ function el(tag, props = {}, ...children) {
   return node;
 }
 
-const fmtInt = (n) => Number(n).toLocaleString('en-US');
+const fmtInt = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
 const fmtMs = (ms) => (ms >= 10000 ? `${(ms / 1000).toFixed(1)} s` : `${(ms / 1000).toFixed(2)} s`);
 const fmtUsd = (v) => (v === null || v === undefined ? 'n/a' : v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(3)}`);
 const median = (xs) => {
@@ -57,12 +57,12 @@ function evidenceBlock(claim, path) {
       out.push(el('div', { class: 'reason', text: rej.best_match ? `closest page text (${Math.round(rej.best_match.overlap * 100)}% of the words): "${rej.best_match.snippet}"` : 'nothing on the fetched pages resembles it' }));
     }
   }
-  if (claim.match === 'formatting_tolerant') out.push(el('div', { class: 'reason', text: 'matched ignoring formatting only (bullets, quote marks, line breaks)' }));
+  if (claim.match === 'formatting_tolerant') out.push(el('div', { class: 'reason match-note', text: 'matched ignoring formatting only (bullets, quote marks, line breaks)' }));
   return out;
 }
 
 function claimRow(label, valueText, claim, extra = [], path = null) {
-  return el('div', { class: 'claim' }, el('dt', { text: label }), el('dd', {}, el('div', { class: 'claim-head' }, el('span', { class: 'value', text: valueText }), badge(claim.status)), extra, evidenceBlock(claim, path)));
+  return el('div', { class: 'claim' }, el('dt', { text: label }), el('dd', {}, el('div', { class: 'claim-head' }, el('span', { class: 'value', text: valueText === 'yes' ? 'Yes' : valueText === 'no' ? 'No' : valueText }), badge(claim.status)), el('div', { class: 'claim-evidence' }, extra, evidenceBlock(claim, path))));
 }
 
 function renderVerdict(run) {
@@ -83,11 +83,26 @@ function renderVerdict(run) {
   const d = v.deadline;
   dl.append(claimRow('Deadline', [d.date, d.time, d.timezone].filter(Boolean).join(' ') || 'unknown', d, [], 'deadline'));
   const w = v.what_to_submit;
-  dl.append(claimRow('What to submit', w.items.length ? '' : 'unknown', w, w.items.length ? [el('ul', { class: 'flags' }, w.items.map((i) => el('li', { text: i })))] : [], 'what_to_submit'));
-  const flags = el('div', { class: 'claim' }, el('dt', { text: 'Red flags' }), el('dd', {}, v.red_flags.length ? el('ul', { class: 'flags' }, v.red_flags.map((f, i) => el('li', {}, el('div', { class: 'claim-head' }, el('span', { text: f.flag }), badge(f.status)), evidenceBlock(f, `red_flags[${i}]`)))) : el('span', { text: 'none reported' })));
+  dl.append(claimRow('What to submit', w.items.length ? `${w.items.length} item${w.items.length === 1 ? '' : 's'}` : 'unknown', w, w.items.length ? [el('ul', { class: 'flags' }, w.items.map((i) => el('li', { text: i })))] : [], 'what_to_submit'));
+  const flags = el('div', { class: 'claim red-flags' }, el('dt', { text: 'Red flags' }), el('dd', {}, v.red_flags.length ? el('ul', { class: 'flag-claims' }, v.red_flags.map((f, i) => el('li', {}, el('div', { class: 'claim-head' }, el('span', { class: 'value', text: f.flag }), badge(f.status)), el('div', { class: 'claim-evidence' }, evidenceBlock(f, `red_flags[${i}]`))))) : el('span', { class: 'value', text: 'None reported' })));
   dl.append(flags);
+  const verified = verdictFields.filter((key) => v[key]?.status === 'verified').length;
+  const unverified = verdictFields.filter((key) => v[key]?.status === 'unverified').length;
+  const unchecked = verdictFields.filter((key) => v[key]?.status === 'unchecked').length;
+  const answer = (value) => value === 'yes' ? 'Yes' : value === 'no' ? 'No' : 'Unknown';
+  const fact = (label, value) => el('div', {}, el('dt', { text: label }), el('dd', { text: value }));
+  box.append(el('section', { class: 'verdict-overview', 'aria-label': 'Verdict overview' },
+    el('h3', { text: `Eligible (${run.profile.country}): ${answer(v.eligible_country.value)}` }),
+    el('dl', { class: 'verdict-facts' },
+      fact('Solo entry', answer(v.solo_allowed.value)),
+      fact('Cash total', cp.total_usd !== null ? `$${fmtInt(cp.total_usd)} USD` : cp.kind === 'none' ? 'None' : 'Unknown'),
+      fact('Deadline', [d.date || (!d.time ? 'Unknown' : null), d.time, d.timezone || 'timezone unknown'].filter(Boolean).join(' ')),
+      fact('Evidence · 6 fields', `${verified} verified / ${unverified} unverified${unchecked ? ` / ${unchecked} unchecked` : ''}`),
+    ),
+    v.summary ? el('p', { class: 'summary-text', text: v.summary }) : null,
+  ));
+  box.append(el('p', { class: 'verdict-summary', text: run.url }));
   box.append(dl);
-  if (v.summary) box.append(el('p', { text: v.summary }));
   box.append(el('p', { class: 'hint', text: v.validation.mode === 'enforced' ? `Evidence check enforced: ${v.validation.forced_unverified.length} claim(s) forced to unverified.` : 'Evidence check not enforced in this version.' }));
 }
 
@@ -160,7 +175,7 @@ function renderHistory(runs) {
   $('history-empty').hidden = runs.length > 0;
   for (const r of runs) {
     const t = r.totals;
-    const open = el('button', { type: 'button', class: 'link', text: 'open' });
+    const open = el('button', { type: 'button', class: 'link', text: 'Open', 'aria-label': `Open ${r.version} run from ${new Date(r.started_at).toLocaleString()}` });
     open.addEventListener('click', async () => {
       const res = await fetch(`/api/runs/${encodeURIComponent(r.run_id)}`);
       if (res.ok) {
@@ -238,9 +253,15 @@ $('scout-form').addEventListener('submit', async (e) => {
 (async () => {
   try {
     config = await (await fetch('/api/config')).json();
-    if (!config.hasGeminiKey || !config.hasSentryDsn) setStatus('GEMINI_API_KEY and/or SENTRY_DSN are not set for this server: new runs are disabled, history is shown below.', true);
+    if (!config.hasGeminiKey || !config.hasSentryDsn) $('submit').disabled = true;
+    if (!config.hasGeminiKey || !config.hasSentryDsn) setStatus('Viewing saved runs. Set GEMINI_API_KEY and SENTRY_DSN on the server to enable new checks.');
   } catch {
     /* ignore */
   }
-  await refresh();
+  try {
+    await refresh();
+    if (config.hasGeminiKey && config.hasSentryDsn) setStatus('');
+  } catch {
+    setStatus('Saved runs could not be loaded. Reload the page to try again.', true);
+  }
 })();

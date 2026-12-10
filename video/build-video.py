@@ -1,6 +1,6 @@
 """Builds video-out/rules-scout-demo.mp4 from stills, highlights and the narration. Everything is drawn per frame here:
 pan/zoom on a still, highlight boxes and chips timed to spoken words, a cursor with click ripple on the UI scenes,
-the paper frame and caption band (layers/chrome-*.png), cards, and a thin progress line.
+the frame and caption band (layers/chrome-*.png), cards, and a thin progress line.
 
     python video/build-video.py                 # all scenes
     python video/build-video.py --only v1trace  # re-render one scene (then re-run without --only to join)
@@ -35,9 +35,11 @@ W, H = 1920, 1080
 SX, SY, SW, SH = 120, 24, 1680, 945
 SS = 2                       # supersampling of the pan/zoom window
 LEAD, TAIL = 0.35, 0.5       # silence before / after each narration line
-FADE = 0.22                  # fade from/to paper at scene edges
+FADE = 0.22                  # fade from/to the page surface at scene edges
 NOTE_FADE = 0.3              # highlight cross-fade
-PAPER, INK, ACCENT = (244, 240, 232), (36, 36, 31), (201, 54, 27)
+# the same tokens as the web UI and render-layers.py: surface #f6f7f9, ink #20242c, muted #586170, accent #2459b8
+SURFACE, INK, MUTED, ACCENT = (246, 247, 249), (32, 36, 44), (88, 97, 112), (36, 89, 184)
+WHITE = (255, 255, 255)
 FONT_MONO = str(OUT / "fonts" / "IBMPlexMono-Medium.ttf")
 
 NARR = {e["id"]: e for e in json.loads((S.HERE / "narration.json").read_text(encoding="utf-8"))}
@@ -110,7 +112,7 @@ def draw_items(img, items, ox, oy, stroke, dim=0.6):
         for _, (x, y, w, h) in spots:
             md.rounded_rectangle((x - ox - 6, y - oy - 6, x - ox + w + 6, y - oy + h + 6), radius=14, fill=255)
         m = (np.asarray(mask).astype(np.float32) / 255.0)[..., None]
-        wash = arr * (1 - dim) + np.array(PAPER, np.float32) * dim
+        wash = arr * (1 - dim) + np.array(SURFACE, np.float32) * dim
         img.paste(Image.fromarray((arr * m + wash * (1 - m)).astype(np.uint8)))
         d = ImageDraw.Draw(img)
     for it in items:
@@ -120,13 +122,13 @@ def draw_items(img, items, ox, oy, stroke, dim=0.6):
             x, y = x - ox, y - oy
             pad = 8 if kind == "box" else 6
             r = (x - pad, y - pad, x + w + pad, y + h + pad)
-            d.rounded_rectangle(r, radius=12, outline=(255, 252, 246), width=stroke + 4)
+            d.rounded_rectangle(r, radius=12, outline=WHITE, width=stroke + 4)
             d.rounded_rectangle(r, radius=12, outline=ACCENT, width=stroke)
         elif kind == "bars":  # small horizontal bar chart drawn into an empty area of a still
             (x, y, w, h), title, data, vmax = it[1], it[2], it[3], it[4]
             x, y = x - ox, y - oy
-            d.rectangle((x, y, x + w, y + h), fill=(250, 247, 241), outline=INK, width=3)
-            d.text((x + 30, y + 24), title, font=mono(30), fill=(98, 95, 85))
+            d.rectangle((x, y, x + w, y + h), fill=WHITE, outline=INK, width=3)
+            d.text((x + 30, y + 24), title, font=mono(30), fill=MUTED)
             head = 92
             rh = (h - head - 18) / len(data)
             left, right = 250, 300
@@ -142,9 +144,9 @@ def draw_items(img, items, ox, oy, stroke, dim=0.6):
             font = mono(int(h * 0.68))
             tw = d.textlength(text, font=font)
             w = max(w, tw + h * 0.9)
-            d.rounded_rectangle((x - 3, y - 3, x + w + 3, y + h + 3), radius=h * 0.28 + 3, fill=(255, 252, 246))
+            d.rounded_rectangle((x - 3, y - 3, x + w + 3, y + h + 3), radius=h * 0.28 + 3, fill=WHITE)
             d.rounded_rectangle((x, y, x + w, y + h), radius=h * 0.28, fill=ACCENT)
-            d.text((x + w / 2, y + h / 2 + 1), text, font=font, fill=(255, 250, 244), anchor="mm")
+            d.text((x + w / 2, y + h / 2 + 1), text, font=font, fill=WHITE, anchor="mm")
 
 
 def build_variants(seg, words, length, base_rgb, ox, oy, stroke):
@@ -174,7 +176,7 @@ def make_cursor():
     sh = sh.filter(__import__("PIL.ImageFilter", fromlist=["x"]).GaussianBlur(2 * k))
     im = Image.alpha_composite(sh, im)
     d = ImageDraw.Draw(im)
-    d.polygon(pts, fill=(250, 248, 243), outline=(250, 248, 243), width=3 * k)
+    d.polygon(pts, fill=WHITE, outline=WHITE, width=3 * k)
     d.polygon(pts, fill=INK)
     return np.asarray(im.resize((34, 46), Image.LANCZOS))
 
@@ -282,7 +284,7 @@ def render_scene(args):
     is_card = sc["kind"] == "card"
     segs = [Segment(sg, words, length, is_card) for sg in sc["segments"]]
     chrome = None if is_card else np.asarray(Image.open(OUT / "layers" / f"chrome-{sid}.png").convert("RGB"))
-    paper = np.full((H, W, 3), PAPER, np.uint8)
+    surface = np.full((H, W, 3), SURFACE, np.uint8)
 
     def frame_at(t):
         # pick the segment whose t0 <= t; cross-fade from the previous one during its xf
@@ -299,7 +301,7 @@ def render_scene(args):
             fr[SY:SY + SH, SX:SX + SW] = content
         a = min(1.0, smooth(t / FADE), smooth((length - t) / FADE))
         if a < 1:
-            fr = cv2.addWeighted(fr, a, paper, 1 - a, 0)
+            fr = cv2.addWeighted(fr, a, surface, 1 - a, 0)
         if not is_card:
             p = (start + t) / total
             fr[H - 4:H, 0:int(W * p)] = ACCENT
